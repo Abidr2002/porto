@@ -23,13 +23,11 @@ describe("ProjectCatalog.getSnapshot", () => {
     const catalog = createProjectCatalog({
       loadRouters: async () => ({
         ok: true,
-        routers: [
+        routes: [
           {
-            name: "ims@docker",
-            status: "enabled",
-            provider: "docker",
-            service: "ims@docker",
-            rule: "Host(`ims.portfolio.example.com`)",
+            routerName: "ims@docker",
+            slug: "ims",
+            host: "ims.portfolio.example.com",
           },
         ],
       }),
@@ -70,48 +68,31 @@ describe("ProjectCatalog.getSnapshot", () => {
     const catalog = createProjectCatalog({
       loadRouters: async () => ({
         ok: true,
-        routers: [
+        routes: [
           {
-            name: "portal@docker",
-            status: "enabled",
-            provider: "docker",
-            service: "portal@docker",
-            rule: "Host(`portfolio.example.com`)",
+            routerName: "beta@docker",
+            slug: "beta",
+            host: "beta.portfolio.example.com",
           },
           {
-            name: "beta@docker",
-            status: "enabled",
-            provider: "docker",
-            service: "beta@docker",
-            rule: "Host(`beta.portfolio.example.com`)",
+            routerName: "alpha@docker",
+            slug: "alpha",
+            host: "alpha.portfolio.example.com",
           },
           {
-            name: "alpha@docker",
-            status: "enabled",
-            provider: "docker",
-            service: "alpha@docker",
-            rule: "Host(`alpha.portfolio.example.com`)",
+            routerName: "alpha-dup@docker",
+            slug: "alpha",
+            host: "alpha.portfolio.example.com",
           },
           {
-            name: "secret@docker",
-            status: "enabled",
-            provider: "docker",
-            service: "secret@docker",
-            rule: "Host(`secret.portfolio.example.com`)",
+            routerName: "secret@docker",
+            slug: "secret",
+            host: "secret.portfolio.example.com",
           },
           {
-            name: "nested@docker",
-            status: "enabled",
-            provider: "docker",
-            service: "nested@docker",
-            rule: "Host(`api.v2.portfolio.example.com`)",
-          },
-          {
-            name: "disabled@docker",
-            status: "disabled",
-            provider: "docker",
-            service: "disabled@docker",
-            rule: "Host(`disabled.portfolio.example.com`)",
+            routerName: "nested@docker",
+            slug: "api.v2",
+            host: "api.v2.portfolio.example.com",
           },
         ],
       }),
@@ -234,13 +215,11 @@ describe("ProjectCatalog.getSnapshot", () => {
     const catalog = createProjectCatalog({
       loadRouters: async () => ({
         ok: true,
-        routers: [
+        routes: [
           {
-            name: "ims@docker",
-            status: "enabled",
-            provider: "docker",
-            service: "ims@docker",
-            rule: "Host(`ims.portfolio.example.com`)",
+            routerName: "ims@docker",
+            slug: "ims",
+            host: "ims.portfolio.example.com",
           },
         ],
       }),
@@ -273,13 +252,11 @@ describe("ProjectCatalog.getSnapshot", () => {
     const catalog = createProjectCatalog({
       loadRouters: async () => ({
         ok: true,
-        routers: [
+        routes: [
           {
-            name: "ims@docker",
-            status: "enabled",
-            provider: "docker",
-            service: "ims@docker",
-            rule: "Host(`ims.portfolio.example.com`)",
+            routerName: "ims@docker",
+            slug: "ims",
+            host: "ims.portfolio.example.com",
           },
         ],
       }),
@@ -303,7 +280,7 @@ describe("ProjectCatalog.getSnapshot", () => {
     const warnMock = t.mock.method(console, "warn", () => {});
 
     const enoentCatalog = createProjectCatalog({
-      loadRouters: async () => ({ ok: true, routers: [] }),
+      loadRouters: async () => ({ ok: true, routes: [] }),
       loadMetadata: async () => {
         const err = new Error("ENOENT: no such file");
         err.code = "ENOENT";
@@ -320,13 +297,11 @@ describe("ProjectCatalog.getSnapshot", () => {
     const eaccesCatalog = createProjectCatalog({
       loadRouters: async () => ({
         ok: true,
-        routers: [
+        routes: [
           {
-            name: "ims@docker",
-            status: "enabled",
-            provider: "docker",
-            service: "ims@docker",
-            rule: "Host(`ims.portfolio.example.com`)",
+            routerName: "ims@docker",
+            slug: "ims",
+            host: "ims.portfolio.example.com",
           },
         ],
       }),
@@ -356,7 +331,7 @@ describe("ProjectCatalog.getSnapshot", () => {
     await fs.writeFile(badShapeFile, JSON.stringify({ projects: [] }), "utf8");
 
     const badShapeCatalog = createProjectCatalog({
-      loadRouters: async () => ({ ok: false, routers: [] }),
+      loadRouters: async () => ({ ok: false, routes: [] }),
       loadMetadata: createFileMetadataLoader(badShapeFile),
       config: BASE_CONFIG,
     });
@@ -368,7 +343,7 @@ describe("ProjectCatalog.getSnapshot", () => {
     assert.equal(warnMock.mock.callCount(), 1);
 
     const offlineCatalog = createProjectCatalog({
-      loadRouters: async () => ({ ok: false, routers: [] }),
+      loadRouters: async () => ({ ok: false, routes: [] }),
       loadMetadata: async () => ({
         "offline-only": {
           title: "Offline Only",

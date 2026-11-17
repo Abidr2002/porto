@@ -8,6 +8,10 @@ const {
   createFileMetadataLoader,
 } = require("./lib/catalog");
 const { createPortalHandler } = require("./lib/http");
+const {
+  createTraefikRouterAdapter,
+  parseIgnoredSubdomains,
+} = require("./lib/traefik-adapter");
 
 function loadConfig(env = process.env) {
   return {
@@ -16,27 +20,11 @@ function loadConfig(env = process.env) {
     PUBLIC_SCHEME: env.PUBLIC_SCHEME || "http",
     TRAEFIK_API_URL:
       env.TRAEFIK_API_URL || "http://traefik:8080/api/http/routers",
+    IGNORED_SUBDOMAINS: parseIgnoredSubdomains(env.IGNORED_SUBDOMAINS),
     PORTFOLIO_OWNER: env.PORTFOLIO_OWNER || "My Portfolio",
     PORTFOLIO_TAGLINE:
       env.PORTFOLIO_TAGLINE ||
       "Kumpulan project & eksperimen yang berjalan dalam satu ekosistem.",
-  };
-}
-
-function createTraefikRouterLoader(traefikApiUrl) {
-  return async function fetchTraefikRouters() {
-    try {
-      const res = await fetch(traefikApiUrl, {
-        signal: AbortSignal.timeout(2500),
-      });
-      if (!res.ok) {
-        return { ok: false, routers: [] };
-      }
-      const data = await res.json();
-      return { ok: true, routers: Array.isArray(data) ? data : [] };
-    } catch {
-      return { ok: false, routers: [] };
-    }
   };
 }
 
@@ -50,7 +38,12 @@ function createPortalServer(options = {}) {
     options.catalog ||
     createProjectCatalog({
       loadRouters:
-        options.loadRouters || createTraefikRouterLoader(config.TRAEFIK_API_URL),
+        options.loadRouters ||
+        createTraefikRouterAdapter({
+          traefikApiUrl: config.TRAEFIK_API_URL,
+          baseDomain: config.BASE_DOMAIN,
+          ignoredSubdomains: config.IGNORED_SUBDOMAINS,
+        }),
       loadMetadata:
         options.loadMetadata || createFileMetadataLoader(projectsFile),
       config,
@@ -81,6 +74,6 @@ module.exports = {
   createPortalServer,
   createProjectCatalog,
   createFileMetadataLoader,
-  createTraefikRouterLoader,
+  createTraefikRouterAdapter,
   loadConfig,
 };
