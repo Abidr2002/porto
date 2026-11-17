@@ -3,6 +3,8 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
+const DEFAULT_STYLES_PATH = path.resolve(__dirname, "..", "public", "styles.css");
+
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -13,6 +15,25 @@ const MIME_TYPES = {
   ".ico": "image/x-icon",
 };
 
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalizeHostHeader(req) {
+  const rawHeader = req.headers["x-forwarded-host"] || req.headers.host || "";
+  const firstValue = Array.isArray(rawHeader) ? rawHeader[0] : String(rawHeader);
+  return firstValue
+    .split(",")[0]
+    .trim()
+    .toLowerCase()
+    .replace(/:\d+$/, "");
+}
+
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
@@ -20,6 +41,118 @@ function sendJson(res, statusCode, payload) {
     "Cache-Control": "no-store",
   });
   res.end(body);
+}
+
+function sendHtml(res, statusCode, html) {
+  res.writeHead(statusCode, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+  });
+  res.end(html);
+}
+
+function sanitizeHttpUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+function extractProjectSlug(requestHost, baseDomain) {
+  if (!requestHost || !baseDomain) return null;
+  const suffix = `.${baseDomain}`;
+  if (!requestHost.endsWith(suffix)) return null;
+  const slug = requestHost.slice(0, -suffix.length);
+  if (!slug || slug.includes(".")) return null;
+  return slug;
+}
+
+async function findOfflineProject(catalog, requestHost, baseDomain) {
+  const slug = extractProjectSlug(requestHost, baseDomain);
+  if (!slug || !catalog || typeof catalog.getSnapshot !== "function") {
+    return null;
+  }
+
+  try {
+    const snapshot = await catalog.getSnapshot();
+    const projects = Array.isArray(snapshot?.projects) ? snapshot.projects : [];
+    return (
+      projects.find((project) => {
+        if (!project || project.hidden === true) return false;
+        if (project.status !== "offline") return false;
+        const projectSlug = String(project.slug || "").toLowerCase();
+        return projectSlug === slug;
+      }) || null
+    );
+  } catch {
+    return null;
+  }
+}
+
+function renderFallbackPage({
+  requestHost,
+  baseDomain,
+  publicScheme,
+  owner = "My Portfolio",
+  offlineProject = null,
+}) {
+  const displayHost = requestHost || "subdomain ini";
+  const hubUrl = `${publicScheme}://${baseDomain}/`;
+  const escapedHost = escapeHtml(displayHost);
+  const escapedHubUrl = escapeHtml(hubUrl);
+  const escapedOwner = escapeHtml(owner);
+
+  const safeRepoUrl = offlineProject
+    ? sanitizeHttpUrl(offlineProject.repo)
+    : null;
+  const pageTitle = offlineProject
+    ? `${escapeHtml(offlineProject.title)} • Sedang Offline`
+    : "Project Tidak Ditemukan";
+  const badgeText = offlineProject
+    ? "404 • Project Sedang Offline"
+    : "404 • Subdomain Tidak Aktif";
+  const headingText = offlineProject
+    ? escapeHtml(offlineProject.title)
+    : "Project belum tersedia atau sedang offline";
+  const messageHtml = offlineProject
+    ? `Project pada <span class="fallback-host">${escapedHost}</span> sedang dalam mode offline/tidur sementara.`
+    : `Alamat <span class="fallback-host">${escapedHost}</span> belum terdaftar pada router aktif atau container project sedang dimatikan sementara.`;
+  const repoActionHtml = safeRepoUrl
+    ? `<a class="btn fallback-btn-secondary" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">Lihat Repository</a>`
+    : '<a class="btn fallback-btn-secondary" href="">Coba Muat Ulang</a>';
+
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${pageTitle} • ${escapedOwner}</title>
+  <link rel="stylesheet" href="/__kompilasi/styles.css" />
+</head>
+<body class="fallback-page">
+  <div class="bg-glow" aria-hidden="true"></div>
+  <main class="fallback-card">
+    <span class="fallback-badge">${badgeText}</span>
+    <h1>${headingText}</h1>
+    <p class="fallback-message">
+      ${messageHtml}
+    </p>
+    <div class="fallback-actions">
+      <a class="btn fallback-btn-primary" href="${escapedHubUrl}">Lihat Semua Portofolio</a>
+      ${repoActionHtml}
+    </div>
+  </main>
+</body>
+</html>
+`;
 }
 
 function extractRawPath(reqUrl) {
@@ -72,7 +205,45 @@ async function serveStatic(rawPath, publicDir, res) {
   }
 }
 
-function createPortalHandler({ catalog, publicDir }) {
+async function serveSharedStyles(publicDir, res) {
+  const candidates = [
+    path.resolve(publicDir, "styles.css"),
+    DEFAULT_STYLES_PATH,
+  ];
+
+  for (const filePath of candidates) {
+    try {
+      const data = await fs.readFile(filePath);
+      res.writeHead(200, {
+        "Content-Type": MIME_TYPES[".css"],
+      });
+      res.end(data);
+      return;
+    } catch (err) {
+      if (err && err.code === "ENOENT") continue;
+      throw err;
+    }
+  }
+
+  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+  res.end("Not Found");
+}
+
+function createPortalHandler({
+  catalog,
+  publicDir,
+  baseDomain = "localhost",
+  publicScheme = "http",
+  owner = "My Portfolio",
+}) {
+  const normalizedBaseDomain = String(baseDomain || "localhost")
+    .trim()
+    .toLowerCase();
+  const normalizedPublicScheme =
+    String(publicScheme || "http").trim().toLowerCase() === "https"
+      ? "https"
+      : "http";
+
   return async function handleRequest(req, res) {
     let rawPath;
     try {
@@ -85,6 +256,29 @@ function createPortalHandler({ catalog, publicDir }) {
 
     if (rawPath === "/health") {
       sendJson(res, 200, { ok: true });
+      return;
+    }
+
+    if (rawPath === "/__kompilasi/styles.css") {
+      await serveSharedStyles(publicDir, res);
+      return;
+    }
+
+    const requestHost = normalizeHostHeader(req);
+    if (requestHost !== normalizedBaseDomain) {
+      const offlineProject = await findOfflineProject(
+        catalog,
+        requestHost,
+        normalizedBaseDomain
+      );
+      const html = renderFallbackPage({
+        requestHost,
+        baseDomain: normalizedBaseDomain,
+        publicScheme: normalizedPublicScheme,
+        offlineProject,
+        owner,
+      });
+      sendHtml(res, 404, html);
       return;
     }
 
