@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="${KOMPILASI_ROOT_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 cd "$ROOT_DIR"
+
+# shellcheck source=scripts/lib.sh
+source "$SCRIPT_DIR/lib.sh"
 
 usage() {
   cat <<'EOF'
@@ -31,10 +35,7 @@ if [[ ! "$DB_NAME" =~ ^[a-zA-Z0-9_]+$ ]] || [[ ! "$DB_USER" =~ ^[a-zA-Z0-9_]+$ ]
 fi
 
 if [[ -f .env ]]; then
-  set -a
-  # shellcheck disable=SC1091
-  source .env
-  set +a
+  parse_env .env
 fi
 
 case "$ENGINE" in
@@ -51,15 +52,16 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'db_name')\gexec
 
 SELECT format('GRANT ALL PRIVILEGES ON DATABASE %I TO %I', :'db_name', :'db_user')\gexec
 SQL
+    ENCODED_PASS="$(uri_encode "$DB_PASS")"
     echo "Sukses! Connection string internal (dari container di db_net):"
-    echo "  DATABASE_URL=postgresql://${DB_USER}:${DB_PASS}@kompilasi_postgres:5432/${DB_NAME}"
+    echo "  DATABASE_URL=postgresql://${DB_USER}:${ENCODED_PASS}@kompilasi_postgres:5432/${DB_NAME}"
     ;;
 
   mariadb)
     ROOT_PASS="${MARIADB_ROOT_PASSWORD:-mariadb}"
     SAFE_PASS="${DB_PASS//\'/\'\'}"
     echo "Membuat user & database MariaDB '$DB_NAME'..."
-    docker exec -i kompilasi_mariadb mariadb -u root "-p${ROOT_PASS}" <<SQL
+    docker exec -i -e MARIADB_PWD="$ROOT_PASS" kompilasi_mariadb mariadb -u root <<SQL
 CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS '${DB_USER}'@'%' IDENTIFIED BY '${SAFE_PASS}';
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'%';
