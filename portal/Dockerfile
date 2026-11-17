@@ -3,6 +3,7 @@ FROM node:22-alpine
 WORKDIR /app
 
 COPY package.json server.js projects.json ./
+COPY lib ./lib
 COPY public ./public
 
 EXPOSE 3000
