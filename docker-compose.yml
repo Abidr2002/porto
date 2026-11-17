@@ -16,6 +16,12 @@ services:
       - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
     networks:
       - proxy_net
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
 
   # ============================================================================
   # 2. Cloudflare Tunnel - Hubungkan VM ke domain publik tanpa buka port router
@@ -45,12 +51,26 @@ services:
       - BASE_DOMAIN=${BASE_DOMAIN:-localhost}
       - PUBLIC_SCHEME=${PUBLIC_SCHEME:-http}
       - TRAEFIK_API_URL=http://traefik:8080/api/http/routers
+      - IGNORED_SUBDOMAINS=${IGNORED_SUBDOMAINS:-}
       - PORTFOLIO_OWNER=${PORTFOLIO_OWNER:-My Portfolio}
       - PORTFOLIO_TAGLINE=${PORTFOLIO_TAGLINE:-Kumpulan project & eksperimen dalam satu ekosistem.}
     volumes:
       - ./portal/projects.json:/app/projects.json:ro
     depends_on:
-      - traefik
+      traefik:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     networks:
       - proxy_net
     labels:

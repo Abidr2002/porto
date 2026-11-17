@@ -1,12 +1,7 @@
 "use strict";
 
 const fs = require("node:fs/promises");
-
-const INFRA_ROUTERS = new Set([
-  "portal@docker",
-  "www-redirect@docker",
-  "fallback@docker",
-]);
+const { isValidProjectSlug } = require("./slug");
 
 const DEFAULT_DESCRIPTION = {
   online: "Project aktif yang terdeteksi otomatis oleh reverse proxy.",
@@ -19,31 +14,6 @@ function formatTitle(slug) {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
-}
-
-function extractHosts(rule) {
-  if (typeof rule !== "string") return [];
-  const hosts = [];
-  const hostCallRegex = /Host\(([^)]+)\)/g;
-  let callMatch;
-  while ((callMatch = hostCallRegex.exec(rule)) !== null) {
-    const argRegex = /`([^`]+)`/g;
-    let argMatch;
-    while ((argMatch = argRegex.exec(callMatch[1])) !== null) {
-      const cleaned = argMatch[1].trim().toLowerCase();
-      if (cleaned) hosts.push(cleaned);
-    }
-  }
-  return hosts;
-}
-
-function isValidProjectSlug(slug) {
-  return (
-    typeof slug === "string" &&
-    slug.length > 0 &&
-    !slug.includes(".") &&
-    /^[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?$/i.test(slug)
-  );
 }
 
 function buildPortfolioProject({
@@ -164,17 +134,17 @@ async function readMetadataSafely(loadMetadata) {
 
 async function readRoutersSafely(loadRouters) {
   if (typeof loadRouters !== "function") {
-    return { ok: false, routers: [] };
+    return { ok: false, routes: [] };
   }
 
   try {
     const result = await loadRouters();
     return {
       ok: Boolean(result?.ok),
-      routers: Array.isArray(result?.routers) ? result.routers : [],
+      routes: Array.isArray(result?.routes) ? result.routes : [],
     };
   } catch {
-    return { ok: false, routers: [] };
+    return { ok: false, routes: [] };
   }
 }
 
@@ -185,7 +155,6 @@ function createProjectCatalog({
   now = () => new Date(),
 }) {
   const { baseDomain, publicScheme, owner, tagline } = normalizeConfig(config);
-  const domainSuffix = `.${baseDomain}`;
 
   async function getSnapshot() {
     const [{ rawMetadata, metadataOk, metadataError }, traefik] =
@@ -197,38 +166,33 @@ function createProjectCatalog({
     const metadataBySlug = normalizeMetadataMap(rawMetadata);
     const seenSlugs = new Set();
     const projects = [];
-    const routers = traefik.routers;
 
-    for (const router of routers) {
-      if (!router || router.status !== "enabled") continue;
-      if (router.provider === "internal" || router.service === "api@internal") {
-        continue;
-      }
-      if (INFRA_ROUTERS.has(router.name)) continue;
+    for (const route of traefik.routes) {
+      if (!route || typeof route !== "object") continue;
 
-      const hosts = extractHosts(router.rule);
-      for (const host of hosts) {
-        if (host === baseDomain || host === `www.${baseDomain}`) continue;
-        if (!host.endsWith(domainSuffix)) continue;
+      const slug =
+        typeof route.slug === "string" ? route.slug.trim().toLowerCase() : "";
+      if (!isValidProjectSlug(slug) || seenSlugs.has(slug)) continue;
 
-        const slug = host.slice(0, -domainSuffix.length);
-        if (!isValidProjectSlug(slug) || seenSlugs.has(slug)) continue;
+      const host =
+        typeof route.host === "string" && route.host.trim()
+          ? route.host.trim().toLowerCase()
+          : `${slug}.${baseDomain}`;
 
-        const meta = metadataBySlug.get(slug) || {};
-        if (meta.hidden === true) continue;
+      const meta = metadataBySlug.get(slug) || {};
+      if (meta.hidden === true) continue;
 
-        seenSlugs.add(slug);
-        projects.push(
-          buildPortfolioProject({
-            slug,
-            host,
-            meta,
-            status: "online",
-            router: router.name ?? null,
-            publicScheme,
-          })
-        );
-      }
+      seenSlugs.add(slug);
+      projects.push(
+        buildPortfolioProject({
+          slug,
+          host,
+          meta,
+          status: "online",
+          router: route.routerName ?? null,
+          publicScheme,
+        })
+      );
     }
 
     for (const [slug, meta] of metadataBySlug.entries()) {

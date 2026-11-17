@@ -466,7 +466,7 @@ describe("Portal HTTP handler", () => {
         PORTFOLIO_OWNER: "Abid",
       },
       publicDir: tempPublicDir,
-      loadRouters: async () => ({ ok: true, routers: [] }),
+      loadRouters: async () => ({ ok: true, routes: [] }),
       loadMetadata: async () => ({
         dormant: {
           title: "Dormant App",
@@ -493,6 +493,76 @@ describe("Portal HTTP handler", () => {
     assert.match(
       fallbackRes.body,
       /href="https:\/\/github\.com\/example\/dormant"/
+    );
+  });
+
+  it("wires TRAEFIK_API_URL and IGNORED_SUBDOMAINS through createPortalServer into /api/projects", async (t) => {
+    const traefikServer = http.createServer((req, res) => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify([
+          {
+            name: "portal@docker",
+            status: "enabled",
+            provider: "docker",
+            service: "portal@docker",
+            rule: "Host(`hub.example.org`)",
+          },
+          {
+            name: "admin-ui@docker",
+            status: "enabled",
+            provider: "docker",
+            service: "admin-ui@docker",
+            rule: "Host(`admin.hub.example.org`)",
+          },
+          {
+            name: "ims-app@docker",
+            status: "enabled",
+            provider: "docker",
+            service: "ims-app@docker",
+            rule: "Host(`ims.hub.example.org`)",
+          },
+        ])
+      );
+    });
+    await new Promise((resolve) => traefikServer.listen(0, "127.0.0.1", resolve));
+    t.after(
+      () =>
+        new Promise((resolve) => {
+          traefikServer.close(resolve);
+        })
+    );
+    const traefikPort = traefikServer.address().port;
+
+    const tempPublicDir = await fs.mkdtemp(
+      path.join(os.tmpdir(), "kompilasi-server-traefik-")
+    );
+    t.after(async () => {
+      await fs.rm(tempPublicDir, { recursive: true, force: true });
+    });
+
+    const { handler } = createPortalServer({
+      env: {
+        BASE_DOMAIN: "hub.example.org",
+        PUBLIC_SCHEME: "https",
+        TRAEFIK_API_URL: `http://127.0.0.1:${traefikPort}/api/http/routers`,
+        IGNORED_SUBDOMAINS: "admin",
+      },
+      publicDir: tempPublicDir,
+      loadMetadata: async () => ({}),
+    });
+
+    const port = await startTestServer(t, handler);
+    const res = await sendRawRequest(port, "/api/projects", "GET", {
+      Host: "hub.example.org",
+    });
+
+    assert.equal(res.status, 200);
+    const body = JSON.parse(res.body);
+    assert.equal(body.traefikConnected, true);
+    assert.deepEqual(
+      body.projects.map((p) => p.slug),
+      ["ims"]
     );
   });
 });
