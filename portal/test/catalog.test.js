@@ -360,4 +360,71 @@ describe("ProjectCatalog.getSnapshot", () => {
     assert.equal(offlineSnapshot.projects[0].slug, "offline-only");
     assert.equal(offlineSnapshot.projects[0].status, "offline");
   });
+
+  it("normalizes untrimmed/uppercase PUBLIC_SCHEME and BASE_DOMAIN and defaults invalid schemes to http", async () => {
+    const httpsCatalog = createProjectCatalog({
+      loadRouters: async () => ({
+        ok: true,
+        routes: [
+          {
+            routerName: "ims@docker",
+            slug: "ims",
+          },
+        ],
+      }),
+      loadMetadata: async () => ({
+        dormant: {
+          title: "Dormant",
+          showWhenOffline: true,
+        },
+      }),
+      config: {
+        BASE_DOMAIN: "  Portfolio.Example.COM  ",
+        PUBLIC_SCHEME: "  HTTPS  ",
+      },
+      now: () => new Date("2026-01-02T03:04:05.000Z"),
+    });
+
+    const httpsSnapshot = await httpsCatalog.getSnapshot();
+    assert.equal(httpsSnapshot.baseDomain, "portfolio.example.com");
+    assert.equal(httpsSnapshot.publicScheme, "https");
+    assert.deepEqual(
+      httpsSnapshot.projects.map((p) => ({
+        slug: p.slug,
+        host: p.host,
+        url: p.url,
+      })),
+      [
+        {
+          slug: "ims",
+          host: "ims.portfolio.example.com",
+          url: "https://ims.portfolio.example.com",
+        },
+        {
+          slug: "dormant",
+          host: "dormant.portfolio.example.com",
+          url: "https://dormant.portfolio.example.com",
+        },
+      ]
+    );
+
+    const invalidSchemeCatalog = createProjectCatalog({
+      loadRouters: async () => ({ ok: true, routes: [] }),
+      loadMetadata: async () => ({
+        dormant: {
+          title: "Dormant",
+          showWhenOffline: true,
+        },
+      }),
+      config: {
+        BASE_DOMAIN: "   ",
+        PUBLIC_SCHEME: "  ftp  ",
+      },
+    });
+
+    const invalidSnapshot = await invalidSchemeCatalog.getSnapshot();
+    assert.equal(invalidSnapshot.baseDomain, "localhost");
+    assert.equal(invalidSnapshot.publicScheme, "http");
+    assert.equal(invalidSnapshot.projects[0].url, "http://dormant.localhost");
+  });
 });

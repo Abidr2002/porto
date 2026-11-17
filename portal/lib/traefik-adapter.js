@@ -1,6 +1,7 @@
 "use strict";
 
-const { isValidProjectSlug } = require("./slug");
+const { normalizeBaseDomain } = require("./config");
+const { extractProjectSlugFromHost } = require("./slug");
 
 function extractHosts(rule) {
   if (typeof rule !== "string") return [];
@@ -42,10 +43,7 @@ function createTraefikRouterAdapter({
   ignoredSubdomains = [],
   timeoutMs = 2500,
 } = {}) {
-  const normalizedBaseDomain = String(baseDomain || "localhost")
-    .trim()
-    .toLowerCase();
-  const domainSuffix = `.${normalizedBaseDomain}`;
+  const normalizedBaseDomain = normalizeBaseDomain(baseDomain);
   const ignoredSet = new Set(parseIgnoredSubdomains(ignoredSubdomains));
   const effectiveTimeoutMs =
     Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 2500;
@@ -69,7 +67,6 @@ function createTraefikRouterAdapter({
     }
 
     const routes = [];
-    const wwwHost = `www.${normalizedBaseDomain}`;
 
     for (const router of data) {
       if (!router || typeof router !== "object") continue;
@@ -79,10 +76,8 @@ function createTraefikRouterAdapter({
       }
 
       for (const host of extractHosts(router.rule)) {
-        if (host === normalizedBaseDomain || host === wwwHost) continue;
-        if (!host.endsWith(domainSuffix)) continue;
-        const slug = host.slice(0, -domainSuffix.length);
-        if (!isValidProjectSlug(slug) || ignoredSet.has(slug)) continue;
+        const slug = extractProjectSlugFromHost(host, normalizedBaseDomain);
+        if (!slug || slug === "www" || ignoredSet.has(slug)) continue;
         routes.push({
           routerName: router.name ?? null,
           slug,

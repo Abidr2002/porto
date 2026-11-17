@@ -2,6 +2,8 @@
 
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { normalizeBaseDomain, normalizePublicScheme } = require("./config");
+const { extractProjectSlugFromHost } = require("./slug");
 
 const DEFAULT_STYLES_PATH = path.resolve(__dirname, "..", "public", "styles.css");
 
@@ -66,17 +68,8 @@ function sanitizeHttpUrl(rawUrl) {
   }
 }
 
-function extractProjectSlug(requestHost, baseDomain) {
-  if (!requestHost || !baseDomain) return null;
-  const suffix = `.${baseDomain}`;
-  if (!requestHost.endsWith(suffix)) return null;
-  const slug = requestHost.slice(0, -suffix.length);
-  if (!slug || slug.includes(".")) return null;
-  return slug;
-}
-
 async function findOfflineProject(catalog, requestHost, baseDomain) {
-  const slug = extractProjectSlug(requestHost, baseDomain);
+  const slug = extractProjectSlugFromHost(requestHost, baseDomain);
   if (!slug || !catalog || typeof catalog.getSnapshot !== "function") {
     return null;
   }
@@ -86,6 +79,7 @@ async function findOfflineProject(catalog, requestHost, baseDomain) {
     const projects = Array.isArray(snapshot?.projects) ? snapshot.projects : [];
     return (
       projects.find((project) => {
+        // ProjectCatalog already omits hidden entries; keep this guard for custom catalogs.
         if (!project || project.hidden === true) return false;
         if (project.status !== "offline") return false;
         const projectSlug = String(project.slug || "").toLowerCase();
@@ -236,13 +230,8 @@ function createPortalHandler({
   publicScheme = "http",
   owner = "My Portfolio",
 }) {
-  const normalizedBaseDomain = String(baseDomain || "localhost")
-    .trim()
-    .toLowerCase();
-  const normalizedPublicScheme =
-    String(publicScheme || "http").trim().toLowerCase() === "https"
-      ? "https"
-      : "http";
+  const normalizedBaseDomain = normalizeBaseDomain(baseDomain);
+  const normalizedPublicScheme = normalizePublicScheme(publicScheme);
 
   return async function handleRequest(req, res) {
     let rawPath;

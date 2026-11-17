@@ -3,6 +3,7 @@
 const http = require("node:http");
 const path = require("node:path");
 
+const { normalizeBaseDomain, normalizePublicScheme } = require("./lib/config");
 const {
   createProjectCatalog,
   createFileMetadataLoader,
@@ -16,8 +17,8 @@ const {
 function loadConfig(env = process.env) {
   return {
     PORT: Number(env.PORT || 3000),
-    BASE_DOMAIN: (env.BASE_DOMAIN || "localhost").toLowerCase(),
-    PUBLIC_SCHEME: env.PUBLIC_SCHEME || "http",
+    BASE_DOMAIN: normalizeBaseDomain(env.BASE_DOMAIN),
+    PUBLIC_SCHEME: normalizePublicScheme(env.PUBLIC_SCHEME),
     TRAEFIK_API_URL:
       env.TRAEFIK_API_URL || "http://traefik:8080/api/http/routers",
     IGNORED_SUBDOMAINS: parseIgnoredSubdomains(env.IGNORED_SUBDOMAINS),
@@ -72,8 +73,5 @@ if (require.main === module) {
 module.exports = {
   createPortalHandler,
   createPortalServer,
-  createProjectCatalog,
-  createFileMetadataLoader,
-  createTraefikRouterAdapter,
   loadConfig,
 };

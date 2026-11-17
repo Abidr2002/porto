@@ -1,6 +1,7 @@
 "use strict";
 
 const fs = require("node:fs/promises");
+const { normalizeBaseDomain, normalizePublicScheme } = require("./config");
 const { isValidProjectSlug } = require("./slug");
 
 const DEFAULT_DESCRIPTION = {
@@ -40,11 +41,11 @@ function buildPortfolioProject({
 }
 
 function normalizeConfig(config = {}) {
-  const baseDomain = String(
-    config.BASE_DOMAIN || config.baseDomain || "localhost"
-  ).toLowerCase();
-  const publicScheme = String(
-    config.PUBLIC_SCHEME || config.publicScheme || "http"
+  const baseDomain = normalizeBaseDomain(
+    config.BASE_DOMAIN || config.baseDomain
+  );
+  const publicScheme = normalizePublicScheme(
+    config.PUBLIC_SCHEME || config.publicScheme
   );
   const owner = String(
     config.PORTFOLIO_OWNER || config.owner || "My Portfolio"

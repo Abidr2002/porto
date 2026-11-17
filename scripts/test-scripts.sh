@@ -363,10 +363,11 @@ EOF
 
 test_setup_no_warning_on_localhost_or_custom_passwords() {
   local ws_local="$TMP_ROOT/ws_setup_localhost"
+  local ws_upper_local="$TMP_ROOT/ws_setup_upper_localhost"
   local ws_custom="$TMP_ROOT/ws_setup_custom"
   local bin_dir="$TMP_ROOT/bin_setup_nowarn"
   local log_file="$TMP_ROOT/docker_nowarn.log"
-  mkdir -p "$ws_local/portal" "$ws_custom/portal"
+  mkdir -p "$ws_local/portal" "$ws_upper_local/portal" "$ws_custom/portal"
   make_mock_docker "$bin_dir" "$log_file"
 
   cat > "$ws_local/.env" <<'EOF'
@@ -375,6 +376,13 @@ COMPOSE_PROFILES=postgres
 POSTGRES_PASSWORD=ubah_password_postgres_yang_kuat
 EOF
   printf '{"projects":{}}\n' > "$ws_local/portal/projects.json"
+
+  cat > "$ws_upper_local/.env" <<'EOF'
+BASE_DOMAIN=LOCALHOST
+COMPOSE_PROFILES=postgres
+POSTGRES_PASSWORD=ubah_password_postgres_yang_kuat
+EOF
+  printf '{"projects":{}}\n' > "$ws_upper_local/portal/projects.json"
 
   cat > "$ws_custom/.env" <<'EOF'
 BASE_DOMAIN=portfolio.example.com
@@ -385,11 +393,13 @@ REDIS_PASSWORD=strong_redis_pass
 EOF
   printf '{"projects":{}}\n' > "$ws_custom/portal/projects.json"
 
-  local out_local out_custom
+  local out_local out_upper_local out_custom
   out_local="$(KOMPILASI_ROOT_DIR="$ws_local" PATH="$bin_dir:$PATH" "$SCRIPT_DIR/setup.sh" 2>&1)"
+  out_upper_local="$(KOMPILASI_ROOT_DIR="$ws_upper_local" PATH="$bin_dir:$PATH" "$SCRIPT_DIR/setup.sh" 2>&1)"
   out_custom="$(KOMPILASI_ROOT_DIR="$ws_custom" PATH="$bin_dir:$PATH" "$SCRIPT_DIR/setup.sh" 2>&1)"
 
   assert_not_contains "$out_local" "POSTGRES_PASSWORD" "setup.sh does not warn on default password when BASE_DOMAIN=localhost"
+  assert_not_contains "$out_upper_local" "POSTGRES_PASSWORD" "setup.sh does not warn on default password when BASE_DOMAIN=LOCALHOST"
   assert_not_contains "$out_custom" "POSTGRES_PASSWORD" "setup.sh does not warn when production passwords are customized"
 }
 

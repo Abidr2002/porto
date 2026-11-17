@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 # Shared shell helpers for Kompilasi provisioning scripts.
 
+# Trim leading and trailing ASCII whitespace.
+trim_whitespace() {
+  local s="$1"
+  s="${s#"${s%%[![:space:]]*}"}"
+  s="${s%"${s##*[![:space:]]}"}"
+  printf '%s' "$s"
+}
+
 # Parse a .env file purely as inert KEY=VALUE data without shell execution.
 parse_env() {
   local env_file="$1"
@@ -20,10 +28,9 @@ parse_env() {
     key="${trimmed%%=*}"
     val="${trimmed#*=}"
 
-    # Allow optional leading 'export ' and trim trailing spaces around key
+    # Allow optional leading 'export ' and trim surrounding whitespace around key
     key="${key#export }"
-    key="${key#"${key%%[![:space:]]*}"}"
-    key="${key%"${key##*[![:space:]]}"}"
+    key="$(trim_whitespace "$key")"
 
     if [[ ! "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
       continue
@@ -54,14 +61,6 @@ uri_encode() {
       *) printf '%%%02X' "'$ch" ;;
     esac
   done
-}
-
-# Trim leading and trailing ASCII whitespace.
-trim_whitespace() {
-  local s="$1"
-  s="${s#"${s%%[![:space:]]*}"}"
-  s="${s%"${s##*[![:space:]]}"}"
-  printf '%s' "$s"
 }
 
 # Check whether a comma-separated COMPOSE_PROFILES string contains a target profile.
@@ -121,7 +120,9 @@ validate_json_file() {
 # Warn if BASE_DOMAIN is non-localhost and DB passwords still match .env.example defaults.
 warn_default_db_passwords() {
   local domain="${BASE_DOMAIN:-localhost}"
-  [[ "$domain" == "localhost" || -z "$domain" ]] && return 0
+  local normalized_domain
+  normalized_domain="$(trim_whitespace "$domain" | tr '[:upper:]' '[:lower:]')"
+  [[ "$normalized_domain" == "localhost" || -z "$normalized_domain" ]] && return 0
 
   local entry var placeholder current
   local defaults=(
