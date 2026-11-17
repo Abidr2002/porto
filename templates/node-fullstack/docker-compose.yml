@@ -1,0 +1,29 @@
+services:
+  app:
+    # Opsi A (ringan): build langsung di VM
+    build: .
+    # Opsi B (berat, misal Next.js): pull image hasil build GitHub Actions
+    # image: ghcr.io/USERNAME/NAMA_REPO:latest
+    container_name: project_node_app
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      # Gunakan hostname container shared DB di db_net:
+      - DATABASE_URL=${DATABASE_URL:-postgresql://project2_user:password@kompilasi_postgres:5432/project2_db}
+      - REDIS_URL=${REDIS_URL:-redis://:redis_pass@kompilasi_redis:6379}
+    networks:
+      - proxy_net
+      - db_net
+    labels:
+      - "traefik.enable=true"
+      # Pastikan nama router (di sini "project2") unik di seluruh VM
+      - "traefik.http.routers.project2.rule=Host(`${SUBDOMAIN:-project2}.${BASE_DOMAIN:-localhost}`)"
+      - "traefik.http.routers.project2.entrypoints=web"
+      - "traefik.http.services.project2.loadbalancer.server.port=3000"
+
+networks:
+  proxy_net:
+    external: true
+  db_net:
+    external: true
+

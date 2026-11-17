@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    # Untuk project berat yang di-build di GitHub Actions, ganti "build: ." menjadi:
+    # image: ghcr.io/USERNAME/NAMA_REPO:latest
+    container_name: project_static_app
+    restart: unless-stopped
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=true"
+      # Ganti "project1" & "portfolio.com" (atau set via file .env di repo project)
+      - "traefik.http.routers.project1.rule=Host(`${SUBDOMAIN:-project1}.${BASE_DOMAIN:-localhost}`)"
+      - "traefik.http.routers.project1.entrypoints=web"
+      - "traefik.http.services.project1.loadbalancer.server.port=80"
+
+networks:
+  proxy_net:
+    external: true
+

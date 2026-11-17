@@ -1,0 +1,22 @@
+services:
+  api:
+    build: .
+    container_name: project_python_api
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-postgresql://project3_user:password@kompilasi_postgres:5432/project3_db}
+    networks:
+      - proxy_net
+      - db_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.project3.rule=Host(`${SUBDOMAIN:-project3}.${BASE_DOMAIN:-localhost}`)"
+      - "traefik.http.routers.project3.entrypoints=web"
+      - "traefik.http.services.project3.loadbalancer.server.port=8000"
+
+networks:
+  proxy_net:
+    external: true
+  db_net:
+    external: true
+

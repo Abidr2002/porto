@@ -1,0 +1,23 @@
+{
+  "_comment": "Opsional: tambahkan metadata tambahan berdasarkan nama subdomain (slug). Project yang tidak ada di file ini tetap muncul otomatis selama container-nya aktif di Traefik.",
+  "projects": {
+    "inquiry-tagihan": {
+      "title": "Inquiry Tagihan",
+      "description": "Aplikasi batch inquiry tagihan dengan antrean BullMQ, live log streaming (SSE), dan manajemen kuota user.",
+      "category": "Fullstack",
+      "tags": ["React", "Express", "PostgreSQL", "Redis", "BullMQ"],
+      "featured": true,
+      "showWhenOffline": true,
+      "hidden": false
+    },
+    "ims": {
+      "title": "Inventory Management System",
+      "description": "Sistem manajemen inventaris dan stok dengan autentikasi JWT serta dashboard analitik.",
+      "category": "Fullstack",
+      "tags": ["React", "Vite", "Express", "Prisma", "PostgreSQL"],
+      "featured": true,
+      "showWhenOffline": true,
+      "hidden": false
+    }
+  }
+}

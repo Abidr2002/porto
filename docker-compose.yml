@@ -1,0 +1,149 @@
+services:
+  # ============================================================================
+  # 1. Reverse Proxy (Traefik) - Auto-discover project via Docker labels
+  # ============================================================================
+  traefik:
+    image: traefik:v3
+    container_name: kompilasi_traefik
+    restart: unless-stopped
+    ports:
+      # Hanya bind ke localhost demi keamanan (Cloudflare Tunnel akses via proxy_net)
+      - "127.0.0.1:80:80"
+      # Traefik Dashboard hanya bisa diakses via localhost / SSH tunnel
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+    networks:
+      - proxy_net
+
+  # ============================================================================
+  # 2. Cloudflare Tunnel - Hubungkan VM ke domain publik tanpa buka port router
+  # ============================================================================
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: kompilasi_cloudflared
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - traefik
+    networks:
+      - proxy_net
+
+  # ============================================================================
+  # 3. Dynamic Portfolio Portal (portfolio.com & redirect www -> root)
+  # ============================================================================
+  portal:
+    build: ./portal
+    container_name: kompilasi_portal
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - BASE_DOMAIN=${BASE_DOMAIN:-localhost}
+      - PUBLIC_SCHEME=${PUBLIC_SCHEME:-http}
+      - TRAEFIK_API_URL=http://traefik:8080/api/http/routers
+      - PORTFOLIO_OWNER=${PORTFOLIO_OWNER:-My Portfolio}
+      - PORTFOLIO_TAGLINE=${PORTFOLIO_TAGLINE:-Kumpulan project & eksperimen dalam satu ekosistem.}
+    volumes:
+      - ./portal/projects.json:/app/projects.json:ro
+    depends_on:
+      - traefik
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=true"
+      # Main domain: portfolio.com
+      - "traefik.http.routers.portal.rule=Host(`${BASE_DOMAIN:-localhost}`)"
+      - "traefik.http.routers.portal.entrypoints=web"
+      - "traefik.http.routers.portal.priority=100"
+      - "traefik.http.services.portal.loadbalancer.server.port=3000"
+      # Redirect www.portfolio.com -> portfolio.com
+      - "traefik.http.routers.www-redirect.rule=Host(`www.${BASE_DOMAIN:-localhost}`)"
+      - "traefik.http.routers.www-redirect.entrypoints=web"
+      - "traefik.http.routers.www-redirect.priority=100"
+      - "traefik.http.routers.www-redirect.middlewares=www-to-root"
+      - "traefik.http.middlewares.www-to-root.redirectregex.regex=^https?://www\\.(.+)"
+      - "traefik.http.middlewares.www-to-root.redirectregex.replacement=${PUBLIC_SCHEME:-http}://$${1}"
+      - "traefik.http.middlewares.www-to-root.redirectregex.permanent=true"
+
+  # ============================================================================
+  # 4. Custom Fallback Page (catch-all untuk subdomain tak dikenal / offline)
+  # ============================================================================
+  fallback:
+    build: ./fallback
+    container_name: kompilasi_fallback
+    restart: unless-stopped
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.fallback.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.fallback.entrypoints=web"
+      - "traefik.http.routers.fallback.priority=1"
+      - "traefik.http.services.fallback.loadbalancer.server.port=80"
+
+  # ============================================================================
+  # 5. Shared Database & Cache Engines (internal db_net, tidak terekspos publik)
+  # ============================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: kompilasi_postgres
+    profiles: ["postgres"]
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    networks:
+      - db_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mariadb:
+    image: mariadb:11
+    container_name: kompilasi_mariadb
+    profiles: ["mariadb"]
+    restart: unless-stopped
+    environment:
+      - MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD:-mariadb}
+    volumes:
+      - ./data/mariadb:/var/lib/mysql
+    networks:
+      - db_net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: kompilasi_redis
+    profiles: ["redis"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-redis}"]
+    volumes:
+      - ./data/redis:/data
+    networks:
+      - db_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  proxy_net:
+    name: proxy_net
+    driver: bridge
+  db_net:
+    name: db_net
+    driver: bridge
+    internal: true

@@ -1,0 +1,13 @@
+# Environment & secrets
+.env
+.env.local
+
+# Persistent database & runtime data
+data/
+logs/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.log
+

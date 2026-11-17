@@ -1,0 +1,11 @@
+{
+  "name": "kompilasi-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dynamic portfolio portal powered by Traefik router auto-discovery",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
+
