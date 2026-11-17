@@ -4,10 +4,14 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A shared shell helper module parses `.env` purely as `KEY=VALUE` data (handling comments, surrounding quotes, spaces, and unquoted `&` or `$` without shell execution) and is used by both the setup and database provisioning scripts.
-- [ ] PostgreSQL `DATABASE_URL` output percent-encodes special characters in the generated password (`@`, `:`, `/`, `#`, `%`, spaces) so valid URIs are always printed.
-- [ ] MariaDB provisioning passes the root password inside the container execution via `MARIADB_PWD` rather than a `-p` CLI flag, while keeping database provisioning scoped to PostgreSQL and MariaDB.
-- [ ] The setup script performs preflight checks before building/starting containers: verifies `CLOUDFLARE_TUNNEL_TOKEN` is non-empty when the `tunnel` profile is active, validates project metadata JSON syntax when a parser (`node` or `python3`) is available, runs `docker compose config --quiet`, and warns when `BASE_DOMAIN` is not `localhost` while database passwords still match `.env.example` defaults.
-- [ ] Automated local tests exercise `.env` parsing with unquoted `&`, URI password percent-encoding, and setup preflight pass/failure cases using temporary fixtures without a running Docker daemon.
+- [x] A shared shell helper module parses `.env` purely as `KEY=VALUE` data (handling comments, surrounding quotes, spaces, and unquoted `&` or `$` without shell execution) and is used by both the setup and database provisioning scripts.
+- [x] PostgreSQL `DATABASE_URL` output percent-encodes special characters in the generated password (`@`, `:`, `/`, `#`, `%`, spaces) so valid URIs are always printed.
+- [x] MariaDB provisioning passes the root password inside the container execution via `MARIADB_PWD` rather than a `-p` CLI flag, while keeping database provisioning scoped to PostgreSQL and MariaDB.
+- [x] The setup script performs preflight checks before building/starting containers: verifies `CLOUDFLARE_TUNNEL_TOKEN` is non-empty when the `tunnel` profile is active, validates project metadata JSON syntax when a parser (`node` or `python3`) is available, runs `docker compose config --quiet`, and warns when `BASE_DOMAIN` is not `localhost` while database passwords still match `.env.example` defaults.
+- [x] Automated local tests exercise `.env` parsing with unquoted `&`, URI password percent-encoding, and setup preflight pass/failure cases using temporary fixtures without a running Docker daemon.
+
+## Comments
+
+- Resolved on `feat/kompilasi-architecture-hardening` (`c749a46` merged at `f5ef823`, refined after `/code-review` in `a3ccd8e`).
