@@ -56,7 +56,13 @@ function createPortalServer(options = {}) {
       config,
     });
 
-  const handler = createPortalHandler({ catalog, publicDir });
+  const handler = createPortalHandler({
+    catalog,
+    publicDir,
+    baseDomain: config.BASE_DOMAIN,
+    publicScheme: config.PUBLIC_SCHEME,
+    owner: config.PORTFOLIO_OWNER,
+  });
   const server = http.createServer(handler);
   return { server, handler, catalog, config };
 }

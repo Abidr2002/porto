@@ -69,24 +69,14 @@ services:
       - "traefik.http.middlewares.www-to-root.redirectregex.replacement=${PUBLIC_SCHEME:-http}://$${1}"
       - "traefik.http.middlewares.www-to-root.redirectregex.permanent=true"
 
-  # ============================================================================
-  # 4. Custom Fallback Page (catch-all untuk subdomain tak dikenal / offline)
-  # ============================================================================
-  fallback:
-    build: ./fallback
-    container_name: kompilasi_fallback
-    restart: unless-stopped
-    networks:
-      - proxy_net
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.fallback.rule=PathPrefix(`/`)"
-      - "traefik.http.routers.fallback.entrypoints=web"
-      - "traefik.http.routers.fallback.priority=1"
-      - "traefik.http.services.fallback.loadbalancer.server.port=80"
+      # Fallback catch-all untuk subdomain tak dikenal / offline
+      - "traefik.http.routers.portal-fallback.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.portal-fallback.entrypoints=web"
+      - "traefik.http.routers.portal-fallback.priority=1"
+      - "traefik.http.routers.portal-fallback.service=portal"
 
   # ============================================================================
-  # 5. Shared Database & Cache Engines (internal db_net, tidak terekspos publik)
+  # 4. Shared Database & Cache Engines (internal db_net, tidak terekspos publik)
   # ============================================================================
   postgres:
     image: postgres:16-alpine
