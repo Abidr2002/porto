@@ -427,4 +427,79 @@ describe("ProjectCatalog.getSnapshot", () => {
     assert.equal(invalidSnapshot.publicScheme, "http");
     assert.equal(invalidSnapshot.projects[0].url, "http://dormant.localhost");
   });
+
+  it("includes standalone mobile/external projects with bilingual locales and ranks online -> standalone -> offline", async () => {
+    const catalog = createProjectCatalog({
+      loadRouters: async () => ({
+        ok: true,
+        routes: [
+          {
+            routerName: "ims@docker",
+            slug: "ims",
+            host: "ims.portfolio.example.com",
+          },
+        ],
+      }),
+      loadMetadata: async () => ({
+        ims: {
+          title: "Warehouse IMS",
+          featured: true,
+          kind: "hosted",
+        },
+        "financial-tracker": {
+          title: "Financial Tracker",
+          category: "Mobile",
+          kind: "mobile",
+          featured: true,
+          locales: {
+            id: { summary: "Ringkasan ID" },
+            en: { summary: "Summary EN" },
+          },
+        },
+        dormant: {
+          title: "Dormant App",
+          showWhenOffline: true,
+        },
+      }),
+      config: BASE_CONFIG,
+    });
+
+    const snapshot = await catalog.getSnapshot();
+    assert.deepEqual(
+      snapshot.projects.map((p) => ({
+        slug: p.slug,
+        status: p.status,
+        host: p.host,
+        url: p.url,
+        kind: p.kind,
+      })),
+      [
+        {
+          slug: "ims",
+          status: "online",
+          host: "ims.portfolio.example.com",
+          url: "https://ims.portfolio.example.com",
+          kind: "hosted",
+        },
+        {
+          slug: "financial-tracker",
+          status: "standalone",
+          host: null,
+          url: null,
+          kind: "mobile",
+        },
+        {
+          slug: "dormant",
+          status: "offline",
+          host: "dormant.portfolio.example.com",
+          url: "https://dormant.portfolio.example.com",
+          kind: undefined,
+        },
+      ]
+    );
+    assert.equal(
+      snapshot.projects[1].locales.en.summary,
+      "Summary EN"
+    );
+  });
 });

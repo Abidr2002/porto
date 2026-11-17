@@ -565,4 +565,64 @@ describe("Portal HTTP handler", () => {
       ["ims"]
     );
   });
+
+  it("serves SPA routes via index.html fallback and exposes /api/profile with graceful error handling", async (t) => {
+    const warnMock = t.mock.method(console, "warn", () => {});
+    const tempDistDir = await fs.mkdtemp(
+      path.join(os.tmpdir(), "kompilasi-spa-")
+    );
+    const brokenProfilePath = path.join(tempDistDir, "profile.json");
+    await fs.writeFile(
+      path.join(tempDistDir, "index.html"),
+      "<div id='root'>SPA</div>",
+      "utf8"
+    );
+    await fs.writeFile(brokenProfilePath, "{ invalid json", "utf8");
+    t.after(async () => {
+      await fs.rm(tempDistDir, { recursive: true, force: true });
+    });
+
+    const { createFileProfileLoader, createProfileStore } = require("../lib/profile");
+    const profileStore = createProfileStore({
+      loadProfile: createFileProfileLoader(brokenProfilePath),
+      config: { PORTFOLIO_OWNER: "Abid Romadhon" },
+    });
+
+    const handler = createPortalHandler({
+      catalog: { getSnapshot: async () => ({ projects: [] }) },
+      profileStore,
+      publicDir: tempDistDir,
+      baseDomain: "example.com",
+      publicScheme: "https",
+    });
+
+    const port = await startTestServer(t, handler);
+
+    const spaRouteRes = await sendRawRequest(
+      port,
+      "/projects/inquiry-tagihan",
+      "GET",
+      { Host: "example.com" }
+    );
+    assert.equal(spaRouteRes.status, 200);
+    assert.match(spaRouteRes.headers["content-type"], /text\/html/);
+    assert.equal(spaRouteRes.body, "<div id='root'>SPA</div>");
+
+    const missingAssetRes = await sendRawRequest(
+      port,
+      "/assets/missing.js",
+      "GET",
+      { Host: "example.com" }
+    );
+    assert.equal(missingAssetRes.status, 404);
+
+    const profileRes = await sendRawRequest(port, "/api/profile", "GET", {
+      Host: "example.com",
+    });
+    assert.equal(profileRes.status, 200);
+    const profileBody = JSON.parse(profileRes.body);
+    assert.equal(profileBody.profileOk, false);
+    assert.equal(profileBody.profile.name, "Abid Romadhon");
+    assert.equal(warnMock.mock.callCount(), 1);
+  });
 });

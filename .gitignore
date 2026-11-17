@@ -11,3 +11,13 @@ logs/
 Thumbs.db
 *.log
 
+# Private CV documents (never upload to GitHub)
+docs/CV_*.pdf
+
+# Portal frontend dependencies & build output (compiled in Docker multi-stage build)
+portal/client/node_modules/
+portal/dist/
+*.tsbuildinfo
+
+
+

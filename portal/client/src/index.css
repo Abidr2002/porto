@@ -1,0 +1,144 @@
+@import "@fontsource/archivo/600.css";
+@import "@fontsource/archivo/700.css";
+@import "@fontsource/archivo/800.css";
+@import "@fontsource/public-sans/400.css";
+@import "@fontsource/public-sans/500.css";
+@import "@fontsource/public-sans/600.css";
+@import "@fontsource/public-sans/700.css";
+@import "@fontsource/chivo-mono/400.css";
+@import "@fontsource/chivo-mono/500.css";
+@import "tailwindcss";
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #efece6;
+  --surface: #f9f8f5;
+  --surface-raised: #ffffff;
+  --ink: #16181a;
+  --muted: #4b5259;
+  --border: #7e786e;
+  --border-subtle: #cec8bc;
+  --accent: #b93b19;
+  --accent-hover: #9f3012;
+  --accent-ink: #ffffff;
+  --online-bg: #b93b19;
+  --online-ink: #ffffff;
+  --offline-bg: transparent;
+  --offline-ink: #4b5259;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131619;
+  --surface: #1b1f24;
+  --surface-raised: #22272e;
+  --ink: #eeece6;
+  --muted: #a8b0b8;
+  --border: #666f7b;
+  --border-subtle: #313740;
+  --accent: #f0643c;
+  --accent-hover: #ff7c57;
+  --accent-ink: #131619;
+  --online-bg: #f0643c;
+  --online-ink: #131619;
+  --offline-bg: transparent;
+  --offline-ink: #a8b0b8;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Archivo", system-ui, sans-serif;
+    color: var(--ink);
+  }
+}
+
+.font-display {
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+.font-mono-spec {
+  font-family: "Chivo Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 60;
+  padding: 0.75rem 1rem;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

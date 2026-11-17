@@ -1,12 +1,24 @@
 "use strict";
 
 const fs = require("node:fs/promises");
-const { normalizeBaseDomain, normalizePublicScheme } = require("./config");
+const {
+  normalizeBaseDomain,
+  normalizePublicScheme,
+  sanitizeHttpUrl,
+} = require("./config");
 const { isValidProjectSlug } = require("./slug");
 
 const DEFAULT_DESCRIPTION = {
   online: "Project aktif yang terdeteksi otomatis oleh reverse proxy.",
   offline: "Project sedang dalam mode tidur/offline.",
+  standalone: "Aplikasi atau proyek independen yang terdokumentasi di portofolio.",
+};
+
+const STANDALONE_KINDS = new Set(["mobile", "external"]);
+const STATUS_RANK = {
+  online: 0,
+  standalone: 1,
+  offline: 2,
 };
 
 function formatTitle(slug) {
@@ -25,10 +37,15 @@ function buildPortfolioProject({
   router = null,
   publicScheme,
 }) {
-  return {
+  const isStandalone = status === "standalone";
+  const resolvedUrl = isStandalone
+    ? sanitizeHttpUrl(meta.liveUrl)
+    : `${publicScheme}://${host}`;
+
+  const project = {
     slug,
-    host,
-    url: `${publicScheme}://${host}`,
+    host: isStandalone ? null : host,
+    url: resolvedUrl,
     title: meta.title || formatTitle(slug),
     description: meta.description || DEFAULT_DESCRIPTION[status],
     category: meta.category || "Web App",
@@ -38,6 +55,24 @@ function buildPortfolioProject({
     status,
     router,
   };
+
+  if (Object.keys(meta).length > 0) {
+    project.defined = true;
+  }
+  if (typeof meta.kind === "string" && meta.kind.trim()) {
+    project.kind = meta.kind.trim().toLowerCase();
+  }
+  if (meta.year !== undefined && meta.year !== null && String(meta.year).trim()) {
+    project.year = String(meta.year).trim();
+  }
+  if (Array.isArray(meta.screenshots) && meta.screenshots.length > 0) {
+    project.screenshots = meta.screenshots;
+  }
+  if (isPlainObject(meta.locales)) {
+    project.locales = meta.locales;
+  }
+
+  return project;
 }
 
 function normalizeConfig(config = {}) {
@@ -106,7 +141,9 @@ function normalizeMetadataMap(rawMetadata) {
 }
 
 function compareProjects(a, b) {
-  if (a.status !== b.status) return a.status === "online" ? -1 : 1;
+  const rankA = STATUS_RANK[a.status] ?? 99;
+  const rankB = STATUS_RANK[b.status] ?? 99;
+  if (rankA !== rankB) return rankA - rankB;
   if (a.featured !== b.featured) return a.featured ? -1 : 1;
   return a.title.localeCompare(b.title);
 }
@@ -197,7 +234,11 @@ function createProjectCatalog({
     }
 
     for (const [slug, meta] of metadataBySlug.entries()) {
-      if (meta.hidden === true || meta.showWhenOffline !== true) {
+      const normalizedKind =
+        typeof meta.kind === "string" ? meta.kind.trim().toLowerCase() : "";
+      const isStandalone = STANDALONE_KINDS.has(normalizedKind);
+      if (meta.hidden === true) continue;
+      if (!isStandalone && meta.showWhenOffline !== true) {
         continue;
       }
       if (seenSlugs.has(slug)) continue;
@@ -206,9 +247,9 @@ function createProjectCatalog({
       projects.push(
         buildPortfolioProject({
           slug,
-          host: `${slug}.${baseDomain}`,
+          host: isStandalone ? null : `${slug}.${baseDomain}`,
           meta,
-          status: "offline",
+          status: isStandalone ? "standalone" : "offline",
           router: null,
           publicScheme,
         })

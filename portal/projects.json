@@ -1,23 +1,174 @@
 {
-  "_comment": "Opsional: tambahkan metadata tambahan berdasarkan nama subdomain (slug). Project yang tidak ada di file ini tetap muncul otomatis selama container-nya aktif di Traefik.",
+  "_comment": "Metadata project untuk Kompilasi Portal & halaman detail (/projects/:slug). Project baru yang terhubung via Traefik tetap muncul otomatis meskipun belum terdaftar di sini.",
   "projects": {
     "inquiry-tagihan": {
-      "title": "Inquiry Tagihan",
-      "description": "Aplikasi batch inquiry tagihan dengan antrean BullMQ, live log streaming (SSE), dan manajemen kuota user.",
+      "title": "Cekflow - Distributed Bulk Inquiry System",
+      "description": "Aplikasi batch inquiry tagihan internet dengan antrean BullMQ, solver ALTCHA PoW otomatis, dan live log streaming via SSE.",
       "category": "Fullstack",
-      "tags": ["React", "Express", "PostgreSQL", "Redis", "BullMQ"],
+      "kind": "hosted",
+      "tags": ["Node.js", "React.js", "Redis", "BullMQ", "SSE", "PostgreSQL", "Docker"],
+      "repo": null,
       "featured": true,
       "showWhenOffline": true,
-      "hidden": false
+      "hidden": false,
+      "screenshots": [],
+      "locales": {
+        "id": {
+          "title": "Cekflow - Distributed Bulk Inquiry System",
+          "tagline": "BullMQ + SSE + ALTCHA PoW",
+          "role": "Fullstack & Infrastructure Developer (Proyek Mandiri)",
+          "summary": "Sistem terdistribusi berbasis Node.js, React.js, dan Redis untuk mengotomatiskan pengecekan tagihan internet ribuan pelanggan secara massal melalui integrasi file Excel.",
+          "problem": "Pengecekan tagihan pelanggan dalam jumlah ribuan secara manual memakan waktu lama, rentan gagal akibat pembatasan trafik, dan terhambat validasi captcha berulang.",
+          "architecture": "Menggunakan antrean terdistribusi per-user berbasis Redis dan BullMQ dengan rate-limiting, solver captcha Proof-of-Work (ALTCHA) otomatis, serta Server-Sent Events (SSE) untuk streaming log progres secara real-time. Seluruh layanan dikontainerisasi dengan Docker dan dijalankan live di Proxmox VM di balik Cloudflare Tunnel.",
+          "highlights": [
+            "Otomatisasi bulk inquiry ribuan data pelanggan langsung dari file Excel.",
+            "Algoritma pemecahan captcha Proof-of-Work (ALTCHA) otomatis di worker.",
+            "Antrean per-user dengan rate-limiting BullMQ dan manajemen kuota user.",
+            "Live log streaming real-time ke antarmuka React melalui Server-Sent Events (SSE)."
+          ]
+        },
+        "en": {
+          "title": "Cekflow - Distributed Bulk Inquiry System",
+          "tagline": "BullMQ + SSE + ALTCHA PoW",
+          "role": "Fullstack & Infrastructure Developer (Independent Project)",
+          "summary": "Distributed Node.js, React.js, and Redis platform that automates bulk internet billing inquiries across thousands of customer records via Excel file integration.",
+          "problem": "Manually checking thousands of customer billing records was slow, prone to rate-limit failures, and blocked by repetitive Proof-of-Work captcha challenges.",
+          "architecture": "Built around per-user rate-limited BullMQ queues backed by Redis, an automated ALTCHA Proof-of-Work solver, and Server-Sent Events (SSE) for live worker log streaming. Containerized with Docker and deployed on Proxmox VM behind Cloudflare Tunnel.",
+          "highlights": [
+            "Automated bulk inquiry pipeline processing thousands of customer rows from Excel files.",
+            "Automated ALTCHA Proof-of-Work captcha solver integrated into background workers.",
+            "Per-user rate-limited BullMQ job queues with user quota management.",
+            "Real-time log streaming to the React interface over Server-Sent Events (SSE)."
+          ]
+        }
+      }
     },
     "ims": {
-      "title": "Inventory Management System",
-      "description": "Sistem manajemen inventaris dan stok dengan autentikasi JWT serta dashboard analitik.",
+      "title": "Warehouse Inventory Management System",
+      "description": "Sistem manajemen inventaris pergudangan dengan Immutable Transaction Ledger, Pessimistic Locking, dan dashboard analitik.",
       "category": "Fullstack",
-      "tags": ["React", "Vite", "Express", "Prisma", "PostgreSQL"],
+      "kind": "hosted",
+      "tags": ["Node.js", "Express", "React.js", "TypeScript", "Prisma", "PostgreSQL"],
+      "repo": null,
       "featured": true,
       "showWhenOffline": true,
-      "hidden": false
+      "hidden": false,
+      "screenshots": [],
+      "locales": {
+        "id": {
+          "title": "Warehouse Inventory Management System",
+          "tagline": "Pessimistic Locking + Immutable Ledger",
+          "role": "Fullstack Developer (Proyek Mandiri)",
+          "summary": "Aplikasi manajemen inventaris pergudangan full-stack berbasis Node.js (Express), React.js, TypeScript, Prisma ORM, dan PostgreSQL untuk mencegah selisih stok fisik dan menjaga jejak audit.",
+          "problem": "Pencatatan stok konvensional sering mengalami selisih antara stok sistem dan gudang fisik, hilangnya riwayat perubahan, serta race condition ketika beberapa operator memperbarui barang yang sama bersamaan.",
+          "architecture": "Menggunakan pola Immutable Transaction Ledger sehingga setiap mutasi stok tercatat sebagai entri permanen tanpa menimpa histori. Operasi stok kritis dilindungi Pessimistic Locking di level transaksi PostgreSQL dan mendukung Transaction Reversal untuk koreksi yang dapat diaudit, dilengkapi autentikasi JWT serta dashboard analitik.",
+          "highlights": [
+            "Immutable Transaction Ledger untuk jejak audit mutasi stok yang utuh dan tidak dapat diubah diam-diam.",
+            "Pessimistic Locking di PostgreSQL untuk mencegah race condition pada akses multi-pengguna serentak.",
+            "Mekanisme Transaction Reversal untuk membatalkan atau mengoreksi kesalahan transaksi secara aman.",
+            "Antarmuka React + TypeScript dengan autentikasi JWT dan dashboard ringkasan analitik."
+          ]
+        },
+        "en": {
+          "title": "Warehouse Inventory Management System",
+          "tagline": "Pessimistic Locking + Immutable Ledger",
+          "role": "Fullstack Developer (Independent Project)",
+          "summary": "Full-stack warehouse inventory platform built with Node.js (Express), React.js, TypeScript, Prisma ORM, and PostgreSQL to eliminate stock discrepancies and preserve audit history.",
+          "problem": "Standard inventory workflows suffer from physical-to-system stock drift, overwritten change history, and race conditions when multiple operators update the same SKU concurrently.",
+          "architecture": "Implements an Immutable Transaction Ledger so stock movements are recorded as append-only entries. Critical stock updates acquire database-level Pessimistic Locks inside PostgreSQL transactions and support Transaction Reversal for auditable corrections, paired with JWT authentication and an analytics dashboard.",
+          "highlights": [
+            "Immutable Transaction Ledger ensuring a tamper-evident stock movement audit trail.",
+            "Database-level Pessimistic Locking preventing concurrent stock mutation race conditions.",
+            "Structured Transaction Reversal workflow for safe, traceable corrections.",
+            "React + TypeScript interface with JWT authentication and operational analytics."
+          ]
+        }
+      }
+    },
+    "financial-tracker": {
+      "title": "Financial Tracker - Offline-First Mobile App",
+      "description": "Aplikasi mobile pelacak keuangan personal berbasis Flutter dengan arsitektur Offline-First, BLoC Pattern, dan SQLite.",
+      "category": "Mobile",
+      "kind": "mobile",
+      "tags": ["Flutter", "Dart", "SQLite", "BLoC Pattern", "Clean Architecture", "fl_chart"],
+      "repo": null,
+      "featured": true,
+      "showWhenOffline": true,
+      "hidden": false,
+      "screenshots": [],
+      "locales": {
+        "id": {
+          "title": "Financial Tracker - Offline-First Mobile App",
+          "tagline": "Flutter + SQLite Offline-First",
+          "role": "Mobile App Developer (Proyek Mandiri)",
+          "summary": "Aplikasi mobile pencatatan keuangan personal berbasis Flutter dengan pendekatan Offline-First yang memprioritaskan kecepatan input transaksi dan privasi data lokal 100%.",
+          "problem": "Aplikasi pencatat keuangan berbasis cloud sering lambat saat sinyal buruk dan memaksa pengguna menyimpan data finansial pribadi di server pihak ketiga.",
+          "architecture": "Dibangun menggunakan Clean Architecture (Feature-First) dan BLoC Pattern untuk pemisahan lapisan domain, data, dan UI. Penyimpanan lokal memakai database relasional SQLite (sqflite) dengan transaksi atomik, visualisasi grafik melalui fl_chart, serta generator ekspor laporan PDF dan CSV.",
+          "highlights": [
+            "Pendekatan Offline-First 100% lokal tanpa ketergantungan jaringan internet.",
+            "Clean Architecture (Feature-First) dengan state management BLoC Pattern.",
+            "Transaksi atomik pada database relasional SQLite (sqflite) untuk konsistensi saldo.",
+            "Visualisasi grafik keuangan (fl_chart) serta ekspor laporan ke format PDF dan CSV."
+          ]
+        },
+        "en": {
+          "title": "Financial Tracker - Offline-First Mobile App",
+          "tagline": "Flutter + SQLite Offline-First",
+          "role": "Mobile App Developer (Independent Project)",
+          "summary": "Offline-first personal finance mobile application built with Flutter, prioritizing rapid transaction entry and 100% local data privacy.",
+          "problem": "Cloud-dependent finance trackers introduce latency on poor connections and require storing sensitive personal financial logs on external servers.",
+          "architecture": "Structured with Feature-First Clean Architecture and the BLoC Pattern separating domain, data, and presentation layers. Local persistence uses relational SQLite (sqflite) atomic transactions, paired with fl_chart visualizations and PDF/CSV report export.",
+          "highlights": [
+            "100% Offline-First local storage keeping user financial data private on-device.",
+            "Feature-First Clean Architecture with predictable BLoC state management.",
+            "Atomic SQLite (sqflite) relational transactions preserving balance integrity.",
+            "Interactive fl_chart breakdowns and built-in PDF and CSV report export."
+          ]
+        }
+      }
+    },
+    "health-bmi-tracker": {
+      "title": "Health & BMI Tracker Web Application",
+      "description": "Aplikasi web kalkulasi Body Mass Index (BMI) otomatis dan pemantauan riwayat berat badan berbasis React.js dan Node.js.",
+      "category": "Web App",
+      "kind": "external",
+      "year": "2023",
+      "tags": ["React.js", "Node.js", "RESTful API", "HTML5", "CSS3", "JavaScript"],
+      "repo": null,
+      "featured": false,
+      "showWhenOffline": true,
+      "hidden": false,
+      "screenshots": [],
+      "locales": {
+        "id": {
+          "title": "Health & BMI Tracker Web Application",
+          "tagline": "React + Node REST API",
+          "role": "Front-End Focused Fullstack Developer (Capstone Project MSIB Dicoding)",
+          "summary": "Aplikasi web responsif untuk menghitung Body Mass Index (BMI) secara otomatis dan memantau riwayat perubahan berat badan pengguna sebagai proyek capstone MSIB Dicoding.",
+          "problem": "Pengguna membutuhkan cara sederhana untuk mencatat pengukuran berat badan berkala dan melihat kategori BMI tanpa antarmuka yang rumit di perangkat mobile maupun desktop.",
+          "architecture": "Memadukan antarmuka web responsif berbasis React.js dengan endpoint RESTful API Node.js untuk penyimpanan dan pengambilan riwayat pengguna, diuji bersama tim menggunakan Git dan Postman.",
+          "highlights": [
+            "Memimpin pengembangan antarmuka Front-End responsif dengan React.js.",
+            "Kalkulasi Body Mass Index (BMI) otomatis disertai pemantauan riwayat berat badan.",
+            "Kontribusi pembuatan dan integrasi endpoint RESTful API menggunakan Node.js.",
+            "Pengujian fungsionalitas API dan kolaborasi tim berbasis Git serta Postman."
+          ]
+        },
+        "en": {
+          "title": "Health & BMI Tracker Web Application",
+          "tagline": "React + Node REST API",
+          "role": "Front-End Focused Fullstack Developer (MSIB Dicoding Capstone)",
+          "summary": "Responsive web application for automated Body Mass Index (BMI) calculation and user weight-history tracking built as an MSIB Dicoding capstone project.",
+          "problem": "Users needed a straightforward, mobile-friendly tool to compute BMI automatically and monitor weight progression over time.",
+          "architecture": "Pairs a responsive React.js front-end interface with Node.js RESTful API endpoints for user record persistence and history retrieval, validated collaboratively with Git and Postman.",
+          "highlights": [
+            "Led responsive Front-End development in React.js across desktop and mobile viewports.",
+            "Automated Body Mass Index (BMI) calculation and weight-history tracking.",
+            "Contributed to Node.js RESTful API endpoint implementation and front-end integration.",
+            "Team-tested API behavior and feature flows using Git and Postman."
+          ]
+        }
+      }
     }
   }
 }

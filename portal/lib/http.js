@@ -2,7 +2,11 @@
 
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const { normalizeBaseDomain, normalizePublicScheme } = require("./config");
+const {
+  normalizeBaseDomain,
+  normalizePublicScheme,
+  sanitizeHttpUrl,
+} = require("./config");
 const { extractProjectSlugFromHost } = require("./slug");
 
 const DEFAULT_STYLES_PATH = path.resolve(__dirname, "..", "public", "styles.css");
@@ -11,9 +15,15 @@ const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
   ".ico": "image/x-icon",
 };
 
@@ -51,21 +61,6 @@ function sendHtml(res, statusCode, html) {
     "Cache-Control": "no-store",
   });
   res.end(html);
-}
-
-function sanitizeHttpUrl(rawUrl) {
-  if (typeof rawUrl !== "string") return null;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return null;
-    }
-    return parsed.href;
-  } catch {
-    return null;
-  }
 }
 
 async function findOfflineProject(catalog, requestHost, baseDomain) {
@@ -132,7 +127,6 @@ function renderFallbackPage({
   <link rel="stylesheet" href="/__kompilasi/styles.css" />
 </head>
 <body class="fallback-page">
-  <div class="bg-glow" aria-hidden="true"></div>
   <main class="fallback-card">
     <span class="fallback-badge">${badgeText}</span>
     <h1>${headingText}</h1>
@@ -194,6 +188,21 @@ async function serveStatic(rawPath, publicDir, res) {
     });
     res.end(data);
   } catch {
+    if (!path.extname(cleanPath) && !cleanPath.startsWith("/api/")) {
+      try {
+        const indexHtml = await fs.readFile(
+          path.join(resolvedRoot, "index.html")
+        );
+        res.writeHead(200, {
+          "Content-Type": MIME_TYPES[".html"],
+        });
+        res.end(indexHtml);
+        return;
+      } catch {
+        // Fall through to 404 when index.html does not exist.
+      }
+    }
+
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not Found");
   }
@@ -225,6 +234,7 @@ async function serveSharedStyles(publicDir, res) {
 
 function createPortalHandler({
   catalog,
+  profileStore = null,
   publicDir,
   baseDomain = "localhost",
   publicScheme = "http",
@@ -273,6 +283,19 @@ function createPortalHandler({
 
     if (rawPath === "/api/projects") {
       const payload = await catalog.getSnapshot();
+      sendJson(res, 200, payload);
+      return;
+    }
+
+    if (rawPath === "/api/profile") {
+      const payload =
+        profileStore && typeof profileStore.getProfile === "function"
+          ? await profileStore.getProfile()
+          : {
+              profileOk: true,
+              profileError: null,
+              profile: null,
+            };
       sendJson(res, 200, payload);
       return;
     }

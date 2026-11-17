@@ -1,5 +1,6 @@
 "use strict";
 
+const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 
@@ -9,6 +10,10 @@ const {
   createFileMetadataLoader,
 } = require("./lib/catalog");
 const { createPortalHandler } = require("./lib/http");
+const {
+  createFileProfileLoader,
+  createProfileStore,
+} = require("./lib/profile");
 const {
   createTraefikRouterAdapter,
   parseIgnoredSubdomains,
@@ -29,11 +34,21 @@ function loadConfig(env = process.env) {
   };
 }
 
+function resolveDefaultPublicDir() {
+  const distDir = path.resolve(__dirname, "dist");
+  if (fs.existsSync(path.join(distDir, "index.html"))) {
+    return distDir;
+  }
+  return path.resolve(__dirname, "public");
+}
+
 function createPortalServer(options = {}) {
   const config = loadConfig(options.env);
-  const publicDir = options.publicDir || path.resolve(__dirname, "public");
+  const publicDir = options.publicDir || resolveDefaultPublicDir();
   const projectsFile =
     options.projectsFile || path.resolve(__dirname, "projects.json");
+  const profileFile =
+    options.profileFile || path.resolve(__dirname, "profile.json");
 
   const catalog =
     options.catalog ||
@@ -50,15 +65,24 @@ function createPortalServer(options = {}) {
       config,
     });
 
+  const profileStore =
+    options.profileStore ||
+    createProfileStore({
+      loadProfile:
+        options.loadProfile || createFileProfileLoader(profileFile),
+      config,
+    });
+
   const handler = createPortalHandler({
     catalog,
+    profileStore,
     publicDir,
     baseDomain: config.BASE_DOMAIN,
     publicScheme: config.PUBLIC_SCHEME,
     owner: config.PORTFOLIO_OWNER,
   });
   const server = http.createServer(handler);
-  return { server, handler, catalog, config };
+  return { server, handler, catalog, profileStore, config };
 }
 
 if (require.main === module) {

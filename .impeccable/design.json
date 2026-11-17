@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-17T15:52:00Z",
+  "title": "Design System: Kompilasi Portal",
+  "extensions": {
+    "colorMeta": {
+      "safety-vermilion": {
+        "role": "primary",
+        "displayName": "Safety Vermilion",
+        "canonical": "#b93b19",
+        "tonalRamp": ["#2d0c04", "#5c1b09", "#8d2b11", "#b93b19", "#d94e28", "#f0643c", "#f79579", "#fde8e1"]
+      },
+      "drafting-stone": {
+        "role": "neutral",
+        "displayName": "Drafting Stone",
+        "canonical": "#efece6",
+        "tonalRamp": ["#16181a", "#3a3936", "#5c5953", "#7e786e", "#a8a298", "#cec8bc", "#efece6", "#f9f8f5"]
+      },
+      "anodized-slate": {
+        "role": "neutral",
+        "displayName": "Anodized Slate",
+        "canonical": "#131619",
+        "tonalRamp": ["#0b0d0f", "#131619", "#1b1f24", "#22272e", "#313740", "#666f7b", "#a8b0b8", "#eeece6"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Archivo Display",
+        "purpose": "Landing nameplate and section headlines."
+      },
+      "body": {
+        "displayName": "Public Sans",
+        "purpose": "Bilingual Indonesian and English UI and case-study prose."
+      },
+      "label": {
+        "displayName": "Chivo Mono",
+        "purpose": "Project slugs, tabular indices, dates, hostnames, and stack tags."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-surface",
+        "value": "150ms ease",
+        "purpose": "Border and surface color transitions on hover/focus, disabled under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary conversion CTA for exploring projects, emailing Abid, or launching live apps.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Lihat Karya</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; border-radius: 8px; background: #b93b19; color: #ffffff; font-family: 'Public Sans', sans-serif; font-size: 0.875rem; font-weight: 600; border: 1px solid transparent; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-primary:hover { background: #9f3012; } .ds-btn-primary:focus-visible { outline: 2px solid #b93b19; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined action button for secondary actions like email copy or repository links.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Hubungi via Email</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: #f9f8f5; color: #16181a; font-family: 'Public Sans', sans-serif; font-size: 0.875rem; font-weight: 600; border: 1px solid #7e786e; cursor: pointer; transition: border-color 150ms ease; } .ds-btn-secondary:hover { border-color: #16181a; } .ds-btn-secondary:focus-visible { outline: 2px solid #b93b19; outline-offset: 2px; }"
+    },
+    {
+      "name": "Online Status Badge",
+      "kind": "chip",
+      "refersTo": "status-online",
+      "description": "Live reachability indicator reserved strictly for running hosted applications.",
+      "html": "<span class=\"ds-status-online\"><span class=\"ds-dot\" aria-hidden=\"true\"></span>Online</span>",
+      "css": ".ds-status-online { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 9999px; background: #b93b19; color: #ffffff; font-family: 'Chivo Mono', monospace; font-size: 0.75rem; font-weight: 500; } .ds-dot { width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }"
+    },
+    {
+      "name": "Dossier Card",
+      "kind": "card",
+      "refersTo": "dossier-card",
+      "description": "Flat matte container with 1px hairline border used for system index items and project case studies.",
+      "html": "<article class=\"ds-dossier-card\"><h3>Cekflow</h3><p>BullMQ + SSE + ALTCHA PoW</p></article>",
+      "css": ".ds-dossier-card { background: #f9f8f5; color: #16181a; border: 1px solid #7e786e; border-radius: 12px; padding: 24px; transition: border-color 150ms ease, background-color 150ms ease; } .ds-dossier-card:hover { border-color: #16181a; background: #ffffff; } .ds-dossier-card h3 { margin: 0 0 6px; font-family: 'Archivo', sans-serif; font-size: 1.125rem; font-weight: 700; } .ds-dossier-card p { margin: 0; color: #4b5259; font-size: 0.875rem; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "description": "Filter input with visible label and 44px touch height.",
+      "html": "<input class=\"ds-search-input\" type=\"search\" placeholder=\"Cari judul, slug, atau teknologi...\" />",
+      "css": ".ds-search-input { min-height: 44px; width: 100%; padding: 0 14px; border-radius: 8px; border: 1px solid #7e786e; background: #f9f8f5; color: #16181a; font-family: 'Public Sans', sans-serif; font-size: 0.875rem; } .ds-search-input:focus-visible { outline: 2px solid #b93b19; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Field Engineering Dossier",
+    "overview": "Kompilasi Portal presents Ahmad Hauzan Abid Romadhon's engineering profile and self-hosted software systems as a verifiable field engineering dossier. Every surface pairs matte paper-and-slate grounds with crisp 1px structural boundaries, tabular technical metadata, and direct pathways into dedicated project case studies (/projects/:slug).",
+    "keyCharacteristics": [
+      "Dual-mode Light and Dark parity verified against WCAG 2.2 AA contrast ratios.",
+      "One deliberate safety-vermilion accent reserved strictly for primary actions, live Online status markers, and active role callouts.",
+      "Self-hosted display, body, and monospace typography with zero external font CDNs.",
+      "Content-driven asymmetric rhythm from the 55/45 first viewport down through the filterable Project Catalog, Experience Ledger, and Direct Contact close."
+    ],
+    "rules": [
+      {
+        "name": "The Single-Accent Discipline Rule",
+        "body": "Safety Vermilion occupies less than 10% of any screen. Supporting badges (Offline, Mobile, Web App), tech tags, and secondary controls stay strictly neutral.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Never combine 1px structural borders with large soft shadows or colored glows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do verify every foreground/background pairing against WCAG 2.2 AA (4.5:1 normal text, 3:1 large text and borders) in both Light and Dark modes.",
+      "Do preserve full interactive states (loading, error with retry, empty with filter reset) and real 44px tap targets.",
+      "Do keep FallbackPage (/public/styles.css) synchronized with the core palette tokens."
+    ],
+    "donts": [
+      "Don't add gradients, glassmorphism blur layers, glowing dots, decorative emojis, or em dashes.",
+      "Don't fabricate statistics, testimonials, profile avatars, or external URLs not present in profile.json or projects.json.",
+      "Don't expose internal reverse-proxy (Traefik) discovery status in the public UI."
+    ]
+  }
+}

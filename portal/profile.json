@@ -1,0 +1,174 @@
+{
+  "name": "Ahmad Hauzan Abid Romadhon",
+  "shortName": "Abid Romadhon",
+  "domain": "abidromadhon.web.id",
+  "email": "abid.romadhon@gmail.com",
+  "links": {
+    "github": "https://github.com/Abidr2002/",
+    "linkedin": null
+  },
+  "locales": {
+    "id": {
+      "location": "Surabaya, Jawa Timur",
+      "role": "Fullstack Developer & Junior Programmer",
+      "availability": "Terbuka untuk peluang kerja & kolaborasi engineering",
+      "heroThesis": "Membangun sistem web terdistribusi, backend aman transaksi, dan aplikasi mobile offline-first.",
+      "summary": "Lulusan S1 Informatika UPN \"Veteran\" Jawa Timur (IPK 3.91/4.00) dan pemegang sertifikasi Junior Web Programmer BNSP dengan pengalaman magang pengembangan web fullstack dan migrasi sistem data perusahaan. Terbiasa menerjemahkan kebutuhan bisnis menjadi kode terintegrasi menggunakan Node.js, Go (Golang), PHP, React.js, SQL database (PostgreSQL, MySQL, SQLite), Flutter, serta containerization Docker di atas Proxmox VM dan Cloudflare Tunnel.",
+      "skillGroups": [
+        {
+          "label": "Back-End & Bahasa",
+          "items": ["Node.js (JS/TS)", "Go (Golang)", "PHP (Vanilla)", "Express.js", "Hapi.js", "RESTful API"]
+        },
+        {
+          "label": "Front-End Web",
+          "items": ["React.js", "TypeScript", "Tailwind CSS", "HTML5 & CSS3", "Bootstrap", "PWA", "Webpack"]
+        },
+        {
+          "label": "Mobile Development",
+          "items": ["Flutter", "Dart", "BLoC Pattern", "Clean Architecture", "Offline-First"]
+        },
+        {
+          "label": "Database & Caching",
+          "items": ["PostgreSQL", "MySQL", "SQLite", "Prisma ORM", "Redis", "Optimasi Query"]
+        },
+        {
+          "label": "DevOps & Infrastruktur",
+          "items": ["Docker", "Proxmox VM", "Cloudflare Tunnel", "Git (GitHub/GitLab)", "Postman", "Figma"]
+        },
+        {
+          "label": "Kualitas & Metode",
+          "items": ["User Acceptance Testing (UAT)", "Data Migration & Cleansing", "Analisis Codebase & Algoritma"]
+        }
+      ],
+      "experiences": [
+        {
+          "company": "Alfath Corp",
+          "role": "Fullstack Web Developer Intern (Magang)",
+          "period": "Februari 2024 - Juli 2024",
+          "location": "Kota Malang, Jawa Timur",
+          "highlights": [
+            "Menerjemahkan requirement tugas dan desain Figma menjadi antarmuka web responsif (HTML, CSS, JS, React.js) yang terintegrasi dengan sistem internal perusahaan.",
+            "Membangun, menguji dengan Postman, dan mengintegrasikan RESTful API menggunakan Golang untuk aplikasi dashboard admin (ERP/HRIS/CMS).",
+            "Mengembangkan skema SQL database (PostgreSQL), fitur CRUD, serta optimasi query untuk efisiensi pemrosesan data.",
+            "Berkolaborasi dengan developer senior melalui Git, melakukan debugging pada codebase existing, dan merilis modul tepat waktu dengan pencatatan work log."
+          ]
+        },
+        {
+          "company": "PT. Surabaya Mekabox",
+          "role": "Data Entry & System Migration Intern (Magang)",
+          "period": "Januari 2024 - Februari 2024",
+          "location": "Kab. Gresik, Jawa Timur",
+          "highlights": [
+            "Melaksanakan pengujian aplikasi (User Acceptance Testing / UAT) pada sistem web baru serta mendokumentasikan temuan bug dan saran perbaikan kepada tim pengembang.",
+            "Menangani migrasi data inventaris gudang, produk, pelanggan, dan transaksi penjualan dari aplikasi legacy ke sistem baru beserta digitalisasi dokumen fisik/PDF.",
+            "Melakukan data cleansing untuk menghapus duplikasi, menstandardisasi format, dan validasi silang antar-sistem guna menjaga akurasi database 100%.",
+            "Mencatat work log harian secara disiplin terkait progres migrasi dan status perbaikan kendala teknis selama masa transisi."
+          ]
+        }
+      ],
+      "education": {
+        "institution": "Universitas Pembangunan Nasional \"Veteran\" Jawa Timur",
+        "degree": "S1 Informatika",
+        "gpa": "IPK 3.91 / 4.00",
+        "period": "2021 - 2026",
+        "location": "Kota Surabaya, Jawa Timur",
+        "focus": "Rekayasa Perangkat Lunak, Pemrograman Web & Mobile, Sistem Basis Data (SQL), Algoritma & Struktur Data, Jaringan Komputer."
+      },
+      "certifications": [
+        {
+          "title": "Sertifikasi Kompetensi Junior Web Programmer",
+          "issuer": "Badan Nasional Sertifikasi Profesi (BNSP)",
+          "period": "Desember 2024 - Desember 2027",
+          "detail": "Tersertifikasi secara nasional dalam implementasi algoritma pemrograman, pengembangan web (HTML, CSS, JavaScript, PHP Vanilla, MySQL), serta debugging dan dokumentasi pengujian."
+        },
+        {
+          "title": "Pelatihan Front-End Web dan Back-End (MSIB)",
+          "issuer": "Dicoding Indonesia - Kampus Merdeka",
+          "period": "Juli 2023 - Desember 2023",
+          "detail": "Kurikulum intensif pengembangan web modern menggunakan HTML5, CSS3, JavaScript (ES6+), React.js, Progressive Web Apps (PWA), dan Node.js RESTful API dengan pengujian Postman."
+        }
+      ]
+    },
+    "en": {
+      "location": "Surabaya, East Java",
+      "role": "Fullstack Developer & Junior Programmer",
+      "availability": "Open to software engineering roles & collaboration",
+      "heroThesis": "Building distributed web systems, transaction-safe backends, and offline-first mobile applications.",
+      "summary": "Informatics graduate from UPN \"Veteran\" Jawa Timur (GPA 3.91/4.00) and BNSP-certified Junior Web Programmer with internship experience in fullstack web development and enterprise system migration. Experienced in translating requirements into production code with Node.js, Go (Golang), PHP, React.js, SQL databases (PostgreSQL, MySQL, SQLite), Flutter, and Docker containerization on Proxmox VM with Cloudflare Tunnel.",
+      "skillGroups": [
+        {
+          "label": "Back-End & Languages",
+          "items": ["Node.js (JS/TS)", "Go (Golang)", "PHP (Vanilla)", "Express.js", "Hapi.js", "RESTful API"]
+        },
+        {
+          "label": "Front-End Web",
+          "items": ["React.js", "TypeScript", "Tailwind CSS", "HTML5 & CSS3", "Bootstrap", "PWA", "Webpack"]
+        },
+        {
+          "label": "Mobile Development",
+          "items": ["Flutter", "Dart", "BLoC Pattern", "Clean Architecture", "Offline-First"]
+        },
+        {
+          "label": "Database & Caching",
+          "items": ["PostgreSQL", "MySQL", "SQLite", "Prisma ORM", "Redis", "Query Optimization"]
+        },
+        {
+          "label": "DevOps & Infrastructure",
+          "items": ["Docker", "Proxmox VM", "Cloudflare Tunnel", "Git (GitHub/GitLab)", "Postman", "Figma"]
+        },
+        {
+          "label": "Quality & Methods",
+          "items": ["User Acceptance Testing (UAT)", "Data Migration & Cleansing", "Codebase & Algorithm Analysis"]
+        }
+      ],
+      "experiences": [
+        {
+          "company": "Alfath Corp",
+          "role": "Fullstack Web Developer Intern",
+          "period": "February 2024 - July 2024",
+          "location": "Malang, East Java",
+          "highlights": [
+            "Translated feature requirements and Figma designs into responsive web interfaces (HTML, CSS, JS, React.js) integrated with internal company systems.",
+            "Built, tested with Postman, and integrated RESTful APIs in Golang for internal admin dashboards (ERP/HRIS/CMS).",
+            "Adapted and extended PostgreSQL schemas, CRUD workflows, and query optimizations for faster data processing.",
+            "Collaborated with senior developers via Git, debugged existing codebases, and shipped modules on schedule with structured work logs."
+          ]
+        },
+        {
+          "company": "PT. Surabaya Mekabox",
+          "role": "Data Entry & System Migration Intern",
+          "period": "January 2024 - February 2024",
+          "location": "Gresik, East Java",
+          "highlights": [
+            "Executed User Acceptance Testing (UAT) on a new web system and documented bug reports and enhancement feedback for the engineering team.",
+            "Managed migration of warehouse inventory, products, customers, and sales transactions from legacy software to the new platform alongside physical/PDF digitization.",
+            "Performed data cleansing to remove duplicates, standardize formats, and cross-validate records across systems to preserve 100% database accuracy.",
+            "Maintained disciplined daily work logs covering migration progress and technical issue resolution during operational transition."
+          ]
+        }
+      ],
+      "education": {
+        "institution": "Universitas Pembangunan Nasional \"Veteran\" Jawa Timur",
+        "degree": "B.Sc. in Informatics",
+        "gpa": "GPA 3.91 / 4.00",
+        "period": "2021 - 2026",
+        "location": "Surabaya, East Java",
+        "focus": "Software Engineering, Web & Mobile Programming, Database Systems (SQL), Algorithms & Data Structures, Computer Networks."
+      },
+      "certifications": [
+        {
+          "title": "Junior Web Programmer Competency Certification",
+          "issuer": "Indonesian National Professional Certification Agency (BNSP)",
+          "period": "December 2024 - December 2027",
+          "detail": "Nationally certified in programming algorithm implementation, web application development (HTML, CSS, JavaScript, Vanilla PHP, MySQL), debugging, and test documentation."
+        },
+        {
+          "title": "Front-End Web and Back-End Training (MSIB)",
+          "issuer": "Dicoding Indonesia - Kampus Merdeka",
+          "period": "July 2023 - December 2023",
+          "detail": "Intensive modern web engineering program covering HTML5, CSS3, JavaScript (ES6+), React.js, Progressive Web Apps (PWA), and Node.js RESTful APIs with Postman testing."
+        }
+      ]
+    }
+  }
+}
