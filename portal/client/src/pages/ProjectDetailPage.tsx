@@ -5,6 +5,8 @@ import { StatusBadge } from "../components/StatusBadge";
 import { getUiCopy } from "../i18n";
 import type { Locale, OwnerProfile, PortfolioProject } from "../types";
 import {
+  getLaunchableUrl,
+  getSafeScreenshots,
   resolveLocalizedText,
   resolveProjectView,
   sanitizeHttpUrl,
@@ -121,8 +123,9 @@ export function ProjectDetailPage({
     );
   }
 
-  const liveHref = sanitizeHttpUrl(project.url);
+  const liveHref = getLaunchableUrl(project);
   const repoHref = sanitizeHttpUrl(project.repo);
+  const safeScreenshots = getSafeScreenshots(project);
   const prevProject = projectIndex > 0 ? projects[projectIndex - 1] : null;
   const nextProject =
     projectIndex < projects.length - 1 ? projects[projectIndex + 1] : null;
@@ -203,7 +206,7 @@ export function ProjectDetailPage({
           </dl>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            {liveHref && project.status === "online" && (
+            {liveHref && (
               <a
                 href={liveHref}
                 target="_blank"
@@ -275,14 +278,13 @@ export function ProjectDetailPage({
               </section>
             )}
 
-            {Array.isArray(project.screenshots) &&
-              project.screenshots.length > 0 && (
-                <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
-                  <h2 className="font-display text-lg font-bold tracking-tight">
-                    {copy.projectGalleryHeading}
-                  </h2>
-                  <div className="mt-4 grid gap-4">
-                    {project.screenshots.map((shot) => (
+            {safeScreenshots.length > 0 && (
+              <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+                <h2 className="font-display text-lg font-bold tracking-tight">
+                  {copy.projectGalleryHeading}
+                </h2>
+                <div className="mt-4 grid gap-4">
+                  {safeScreenshots.map((shot) => (
                       <figure
                         key={shot.src}
                         className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg)]"

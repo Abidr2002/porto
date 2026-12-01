@@ -1,20 +1,18 @@
 import { UI_COPY } from "./i18n";
+import {
+  getLaunchableUrl,
+  getSafeScreenshots,
+  sanitizeHttpUrl,
+  sanitizeMediaSrc,
+} from "./projectLinks";
 import type { Locale, LocalizedProfile, OwnerProfile, PortfolioProject } from "./types";
 
-export function sanitizeHttpUrl(rawUrl: string | null | undefined): string | null {
-  if (!rawUrl || typeof rawUrl !== "string") return null;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return null;
-    }
-    return parsed.href;
-  } catch {
-    return null;
-  }
-}
+export {
+  getLaunchableUrl,
+  getSafeScreenshots,
+  sanitizeHttpUrl,
+  sanitizeMediaSrc,
+};
 
 export function resolveLocalizedProfile(
   profile: OwnerProfile | null,

@@ -2,10 +2,14 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { getUiCopy } from "../i18n";
 import type { Locale, PortfolioProject } from "../types";
-import { resolveProjectView, sanitizeHttpUrl } from "../utils";
+import {
+  getLaunchableUrl,
+  getProjectStatusBadge,
+  resolveProjectView,
+  sanitizeHttpUrl,
+} from "../utils";
 import { ArrowUpRightIcon, ChevronRightIcon } from "./Icons";
 import { StatusBadge } from "./StatusBadge";
-import { getProjectStatusBadge } from "../utils";
 
 interface ProjectCatalogProps {
   projects: PortfolioProject[];
@@ -190,7 +194,7 @@ export function ProjectCatalog({
                     const showCategory =
                       Boolean(project.category) &&
                       project.category.toLowerCase() !== badge.text.toLowerCase();
-                    const liveHref = sanitizeHttpUrl(project.url);
+                    const liveHref = getLaunchableUrl(project);
                     const repoHref = sanitizeHttpUrl(project.repo);
                     const detailPath = `/projects/${encodeURIComponent(project.slug)}`;
 
@@ -260,7 +264,7 @@ export function ProjectCatalog({
                               <ChevronRightIcon className="h-4 w-4" />
                             </Link>
 
-                            {liveHref && project.status === "online" && (
+                            {liveHref && (
                               <a
                                 href={liveHref}
                                 target="_blank"
@@ -305,7 +309,7 @@ export function ProjectCatalog({
                     const showCategory =
                       Boolean(project.category) &&
                       project.category.toLowerCase() !== badge.text.toLowerCase();
-                    const liveHref = sanitizeHttpUrl(project.url);
+                    const liveHref = getLaunchableUrl(project);
                     const detailPath = `/projects/${encodeURIComponent(project.slug)}`;
 
                     return (
@@ -364,7 +368,7 @@ export function ProjectCatalog({
                             <ChevronRightIcon className="h-4 w-4" />
                           </Link>
 
-                          {liveHref && project.status === "online" && (
+                          {liveHref && (
                             <a
                               href={liveHref}
                               target="_blank"

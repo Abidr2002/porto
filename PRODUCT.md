@@ -30,7 +30,7 @@ Unlike static portfolio templates that only show mockups or bullet points, Kompi
 - **Stack:** Vite + React + Tailwind CSS frontend (`portal/client/` built to `portal/dist/`), served by the existing zero-runtime-dependency Node 22 HTTP server (`portal/server.js`, `portal/lib/*`).
 - **Bilingual (ID / EN):** Full Indonesian and English support via a client-side language toggle (`localStorage` persisted, clean URLs `/` and `/projects/:slug`).
 - **Themes:** Working Light and Dark mode toggle, verified for contrast and layout parity across both modes.
-- **Dedicated Project Detail Pages:** Every `PortfolioProject` navigates to `/projects/:slug` showing background/problem, architecture/solution, technical highlights, stack tags, role, year, live status/launch link (when hosted/online), and repository link (when available).
+- **Dedicated Project Detail Pages:** Every `PortfolioProject` navigates to `/projects/:slug` showing background/problem, architecture/solution, technical highlights, stack tags, role, year, live status/launch link (for online hosted apps or standalone projects with a `liveUrl`), and repository link (when available).
 - **Backward Compatibility:** Preserve `GET /health`, `GET /api/projects`, `GET /__kompilasi/styles.css`, graceful `projects.json` fallback, and `FallbackPage` host dispatch.
 - **Privacy & Git Safety:** Publicly show email (`abid.romadhon@gmail.com`) and omit phone number (`089610556303`). Keep the raw CV PDF (`docs/CV_*.pdf`) excluded via `.gitignore`.
 - **Skill Alignment:** Update `docs/skills/deploy-to-kompilasi-hub/SKILL.md` to document the extended bilingual `projects.json` metadata schema.

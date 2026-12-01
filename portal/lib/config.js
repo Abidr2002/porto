@@ -35,8 +35,26 @@ function sanitizeHttpUrl(rawUrl) {
   }
 }
 
+/**
+ * Validate and normalize an image/media source (http/https URL or root-relative path), returning null otherwise.
+ */
+function sanitizeMediaSrc(rawSrc) {
+  if (typeof rawSrc !== "string") return null;
+  const trimmed = rawSrc.trim();
+  if (!trimmed) return null;
+  if (
+    trimmed.startsWith("/") &&
+    !/^\/[\\/]/.test(trimmed) &&
+    !/\s/.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return sanitizeHttpUrl(trimmed);
+}
+
 module.exports = {
   normalizeBaseDomain,
   normalizePublicScheme,
   sanitizeHttpUrl,
+  sanitizeMediaSrc,
 };

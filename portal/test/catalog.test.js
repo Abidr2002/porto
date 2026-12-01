@@ -502,4 +502,45 @@ describe("ProjectCatalog.getSnapshot", () => {
       "Summary EN"
     );
   });
+
+  it("sanitizes standalone liveUrl and filters unsafe screenshots in ProjectCatalog", async () => {
+    const catalog = createProjectCatalog({
+      loadRouters: async () => ({ ok: true, routes: [] }),
+      loadMetadata: async () => ({
+        "valid-ext": {
+          title: "External Showcase",
+          kind: "external",
+          liveUrl: "https://demo.example.com/app",
+          screenshots: [
+            { src: "https://cdn.example.com/screen.png", alt: "Valid" },
+            { src: "/assets/local.png", alt: "Local" },
+            { src: "//evil.example.com/x.png", alt: "Protocol-relative" },
+            { src: "/\\evil.example.com/x.png", alt: "Backslash-relative" },
+            { src: "javascript:alert(1)", alt: "XSS" },
+            { alt: "Missing src" },
+          ],
+        },
+        "unsafe-ext": {
+          title: "Unsafe External",
+          kind: "mobile",
+          liveUrl: "javascript:alert(1)",
+          screenshots: [{ src: "data:text/html,<script>alert(1)</script>" }],
+        },
+      }),
+      config: BASE_CONFIG,
+    });
+
+    const snapshot = await catalog.getSnapshot();
+    const valid = snapshot.projects.find((p) => p.slug === "valid-ext");
+    const unsafe = snapshot.projects.find((p) => p.slug === "unsafe-ext");
+
+    assert.equal(valid.url, "https://demo.example.com/app");
+    assert.deepEqual(valid.screenshots, [
+      { src: "https://cdn.example.com/screen.png", alt: "Valid" },
+      { src: "/assets/local.png", alt: "Local" },
+    ]);
+
+    assert.equal(unsafe.url, null);
+    assert.equal(unsafe.screenshots, undefined);
+  });
 });

@@ -5,6 +5,7 @@ const {
   normalizeBaseDomain,
   normalizePublicScheme,
   sanitizeHttpUrl,
+  sanitizeMediaSrc,
 } = require("./config");
 const { isValidProjectSlug } = require("./slug");
 
@@ -66,7 +67,16 @@ function buildPortfolioProject({
     project.year = String(meta.year).trim();
   }
   if (Array.isArray(meta.screenshots) && meta.screenshots.length > 0) {
-    project.screenshots = meta.screenshots;
+    const safeScreenshots = meta.screenshots
+      .filter((shot) => isPlainObject(shot))
+      .map((shot) => {
+        const safeSrc = sanitizeMediaSrc(shot.src);
+        return safeSrc ? { ...shot, src: safeSrc } : null;
+      })
+      .filter(Boolean);
+    if (safeScreenshots.length > 0) {
+      project.screenshots = safeScreenshots;
+    }
   }
   if (isPlainObject(meta.locales)) {
     project.locales = meta.locales;
